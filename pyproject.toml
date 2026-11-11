@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "IdThick"
+version = "0.1.0"
+description = "Representation zeta functions of forest quivers for SageMath"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "Joshua Maglione" }]
+# SageMath itself is required but is not installed by pip: install this
+# package into Sage's Python with `sage -pip install .`
+dependencies = ["numpy", "networkx"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.optional-dependencies]
+flint = ["python-flint"]
+database = ["zstandard; python_version < '3.14'"]
+
+[tool.setuptools]
+packages = ["idthick"]
+
+[tool.setuptools.package-data]
+idthick = ["_kernel.c"]
