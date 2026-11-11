@@ -500,7 +500,7 @@ def lookup(P, n, kind, database=True, factored=False, verbose=False):
     m, n = len(P), int(n)
     if mmax is not None and m > mmax:
         return None
-    from .Grassmannians import _cover_arcs
+    from .poset_families import _cover_arcs
     from .trees import _canonical_arcs
     arcs = json.dumps([[int(a), int(b)] for a, b in _canonical_arcs(_cover_arcs(P), m)])
     try:

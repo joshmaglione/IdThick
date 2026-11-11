@@ -14,13 +14,12 @@ the cache keeps at most 16 contexts and about ``IDTHICK_CACHE_MB`` megabytes
 import os
 from collections import OrderedDict, namedtuple
 from functools import lru_cache, wraps
-from itertools import product
 
 import numpy as np
 from sage.all import Poset
 
 from . import _kernel
-from .Grassmannians import _cover_arcs, _gap_factors, _in_out_sets
+from .poset_families import _cover_arcs, _gap_factors, _in_out_sets
 
 __all__ = ["lattice_point_tuples",
            "lattice_points",
@@ -134,8 +133,7 @@ def lattice_point_tuples(P, n, lattice=False):
 
 def _lattice_covers(points, n):
     """Cover relations (w, v) of the lattice (w >= v entrywise): the steps that
-    raise a single entry by one (checked against the pairwise definition by
-    ``_verify_lattice_points``)."""
+    raise a single entry by one."""
     have = set(points)
     out = []
     for v in points:
@@ -159,25 +157,3 @@ def clear_cache():
     """Forget the cached lattice points and contexts."""
     _lattice_tuples.cache_clear()
     _lattice_context.cache_clear()
-
-
-def _lattice_points_reference(P, n, lattice=False):
-    """The original definition (filter the box, compare pairwise); slow."""
-    leq = lambda x, y: all([u >= v for u, v in zip(x, y)])
-    idx = lambda x: P._elements.index(x)
-    compat = lambda v: all([v[idx(x)] >= v[idx(y)] for x, y in P.cover_relations()])
-    ground_set = [v for v in product(range(n + 1), repeat=len(P)) if compat(v)]
-    if not lattice:
-        ground_set = ground_set[1:-1]
-    return Poset([ground_set, leq])
-
-
-def _verify_lattice_points(P, n, lattice=False):
-    """Check the fast lattice against the original definition."""
-    fast, slow = lattice_points(P, n, lattice), _lattice_points_reference(P, n, lattice)
-    if sorted(fast) != sorted(slow):
-        raise AssertionError("different points for %s at n = %s" % (P, n))
-    if set(map(tuple, fast.cover_relations())) != set(map(tuple, slow.cover_relations())):
-        raise AssertionError("different covers for %s at n = %s" % (P, n))
-    return len(list(fast))
-

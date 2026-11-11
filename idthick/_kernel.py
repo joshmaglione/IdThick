@@ -150,7 +150,7 @@ class Context(object):
 
     ``arcs`` are pairs (a, b) of positions with v[a] >= v[b]; ``factors`` is
     the list of (type, i, j) q-binomial factors of a gap (see
-    Grassmannians.gap_factors). ``mode`` is 0 for the p-adic invariant (all
+    poset_families._gap_factors). ``mode`` is 0 for the p-adic invariant (all
     comparable pairs of L) and 1 for the topological one (covers).
     """
 

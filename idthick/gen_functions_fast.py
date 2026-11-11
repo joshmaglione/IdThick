@@ -48,18 +48,16 @@ from sage.all import (Factorization, PolynomialRing, QQ, ZZ, binomial,
                       cyclotomic_polynomial, q_binomial)
 from sage.rings.fraction_field_element import FractionFieldElement_1poly_field
 
-from . import _kernel, _reconstruct
+from . import _reconstruct
 from . import database as _database
-from .Grassmannians import (_cover_arcs, _gap_factors, _in_n_out_sets,
-                            _in_out_sets, _pairs_to_binomials, poset_to_networkx)
+from .poset_families import _cover_arcs
 from .gen_functions import lattice_points, _lattice_context
 from .trees import is_delta_chain
 
 __all__ = ["local_zeta_function",
            "topological_zeta_function",
            "P_Igusa",
-           "reduced_zeta_function",
-           "euler_ringel_form"]
+           "reduced_zeta_function"]
 
 # Substitutions the modular engine handles: variables, Y = X^ysign, the
 # exponents of x_v = X^(xi or 0) T^(|v| or 1), and the outer exponent.
@@ -82,36 +80,6 @@ def _have_flint():
         return True
     except ImportError:
         return False
-
-
-# ------------------------------------------------------------ Euler-Ringel
-def _gap_pairs(u, v, D, N_minus, N_plus):
-    """Integer (numerator, denominator) pairs whose q-binomial product is the
-    local weight B_{u,v} for the single gap u |> v."""
-    pairs = [(u[x], v[x]) for x in D]
-    pairs += [(u[p] - v[w], u[w] - v[w]) for (p, w) in N_minus]
-    pairs += [(u[z] - v[p], v[z] - v[p]) for (p, z) in N_plus]
-    return pairs
-
-
-def _euler_ringel_sets(P):
-    """The in/out data of P that :func:`euler_ringel_form` runs on. Depends on
-    P alone, so compute it once per P and pass it to euler_ringel_form."""
-    return _in_n_out_sets(poset_to_networkx(P, dual=True))
-
-
-def euler_ringel_form(P, n, v, sets=None):
-    """The Euler-Ringel form of the P-partition v (a tuple indexed like
-    ``list(P)``, entries in {0, ..., n}).
-
-    ``sets`` is the precomputed ``_euler_ringel_sets(P)``, worth passing when
-    evaluating many v for one P.
-    """
-    D, N_minus, N_plus = _euler_ringel_sets(P) if sets is None else sets
-    d_sum = sum(v[u] * (n - v[u]) for u in D)
-    minus_sum = sum(v[x] * (v[nx] - v[x]) for nx, x in N_minus)
-    plus_sum = sum((v[x] - v[nx]) * (n - v[x]) for nx, x in N_plus)
-    return d_sum + minus_sum + plus_sum
 
 
 # ------------------------------------------------------------------ rings
@@ -747,27 +715,6 @@ def _topological(P, n, sub=None, verbose=False, engine="auto", threads=None,
     Z = _modular_result(_top_ring(P, sub), 1, terms, factors, shape,
                         factored, integral_ring=True)
     return Z if factored else _canonical(Z)
-
-
-def _invariant_data(P, n, kind="padic", threads=None, seed=None, verbose=False):
-    """The modular engine's raw answer, without Sage objects: a dict with
-    'terms' {(i, j): coefficient} of the numerator (in X, T = q, t for
-    p-adic 'gr-submod'; (j,) in s for topological), 'factors' [(repr, e)]
-    of the denominator and the lattice sizes. Handy for storage and for
-    checking against other implementations."""
-    n = int(n)
-    m, arcs = len(P), _cover_arcs(P)
-    if kind == "padic":
-        ctx = _lattice_context(m, arcs, n, 0)
-        prob = _PadicProblem(ctx, _MODULAR_PADIC["gr-submod"], n, m, delta_chain=is_delta_chain(arcs, m))
-    else:
-        ctx = _lattice_context(m, arcs, n, 1)
-        prob = _TopProblem(ctx)
-    terms, factors, (rows, cols) = _reconstruct.reconstruct(
-        prob, random.Random(seed), threads, verbose)
-    return {"terms": {divmod(k, cols): c for k, c in terms.items()},
-            "factors": [(f, e) for f, e in factors],
-            "points": ctx.npoints, "pairs": ctx.npairs}
 
 
 # --------------------------------------------------------------- public

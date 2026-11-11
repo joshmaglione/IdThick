@@ -375,7 +375,6 @@ def _probe(problem, p, rng, threads, log, hint=None):
     (one per variable) mod p. hint: an earlier probe's result, used to size
     the lines (the fits are checked as always)."""
     cands = problem.candidates
-    X1 = np.ones(1, dtype=np.uint32)
     if problem.nvars == 2:
         x0 = _sample(rng, p, 1, set(), problem.valid_X)[0]
     else:

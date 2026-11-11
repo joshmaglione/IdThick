@@ -20,7 +20,7 @@ threads. Forking uses Sage's own ``parallel``.
 from sage.parallel.decorate import parallel
 
 from ._kernel import default_threads
-from .Grassmannians import _cover_arcs
+from .poset_families import _cover_arcs
 from .gen_functions import _lattice_context
 from .gen_functions_fast import local_zeta_function
 

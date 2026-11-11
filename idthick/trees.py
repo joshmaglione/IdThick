@@ -25,9 +25,7 @@ from sage.all import DiGraph, Poset, graphs
 __all__ = ["tree_poset",
            "tree_index",
            "tree_posets",
-           "tree_posets_up_to",
            "poset_from_arcs",
-           "is_tree_poset",
            "is_delta_chain",
            "TREE_POSET_COUNTS"]
 
@@ -131,16 +129,13 @@ def _canonical_arcs(arcs, m):
     return tuple(sorted(C.edge_iterator(labels=False)))
 
 
-def _orientations(edges, m, prefix=()):
+def _orientations(edges, m):
     """{canonical arcs: canonical arcs} for the non-isomorphic orientations
-    of `edges` (optionally with the first len(prefix) directions fixed).
-    Sage labels only one orientation per isomorphism class."""
+    of `edges`. Sage labels only one orientation per isomorphism class."""
     edges = list(edges)
-    prefix = tuple(prefix)[:len(edges)]
     forms = set()
     out = {}
-    for rest in product((0, 1), repeat=len(edges) - len(prefix)):
-        dirs = prefix + rest
+    for dirs in product((0, 1), repeat=len(edges)):
         arcs = tuple((a, b) if d else (b, a) for (a, b), d in zip(edges, dirs))
         f = _oriented_tree_form(arcs, m)
         if f in forms:
@@ -149,10 +144,6 @@ def _orientations(edges, m, prefix=()):
         key = _canonical_arcs(arcs, m)
         out[key] = key
     return out
-
-
-def _orient_tree(edges, m, prefix=()):
-    return _orientations(edges, m, prefix=prefix)
 
 
 def poset_from_arcs(arcs, m):
@@ -185,30 +176,15 @@ def _all_keys(m):
     return keys
 
 
-def _tree_poset_keys(m, trees=None, tasks=None):
-    """Sorted list of canonical arc tuples, one per tree poset on m elements.
-    With `trees` or `tasks`, only the orientations of those trees."""
-    if trees is not None and tasks is not None:
-        raise ValueError("pass trees or tasks, not both")
-    if trees is None and tasks is None:
-        return list(_all_keys(int(m)))
-    if tasks is None:
-        tasks = [(edges, ()) for edges in trees]
-    keys = set()
-    for edges, prefix in tasks:
-        keys.update(_orientations(edges, m, prefix=prefix))
-    return sorted(keys)
+def _tree_poset_keys(m):
+    """Sorted list of canonical arc tuples, one per tree poset on m elements."""
+    return list(_all_keys(int(m)))
 
 
 # ------------------------------------------------------------ public API
 def tree_posets(m):
     """Every tree poset on m elements, in label order: entry idx is P_{m,idx}."""
     return [poset_from_arcs(k, m) for k in _tree_poset_keys(m)]
-
-
-def tree_posets_up_to(N):
-    """{m: tree_posets(m)} for m = 1, ..., N."""
-    return {m: tree_posets(m) for m in range(1, N + 1)}
 
 
 def tree_poset(m, index):
@@ -250,36 +226,6 @@ def tree_index(P, m=None):
         return _form_index(int(m))[_oriented_tree_form(arcs, m)]
     except KeyError:
         raise ValueError("not a tree poset: its Hasse diagram is not a tree") from None
-
-
-def _tree_chunks(m, nchunks):
-    """Split the orientation work on m vertices into at most `nchunks` chunks
-    of (edge tuple, direction prefix) tasks."""
-    trees = _trees_for_m(m)
-    nchunks = max(1, int(nchunks))
-    n_edges = max(0, m - 1)
-    k = 0
-    while len(trees) * (1 << k) < nchunks and k < n_edges:
-        k += 1
-    tasks = [(edges, prefix) for edges in trees
-             for prefix in product((0, 1), repeat=min(k, len(edges)))]
-    nchunks = min(nchunks, len(tasks))
-    chunks = [[] for _ in range(nchunks)]
-    for i, task in enumerate(tasks):
-        chunks[i % nchunks].append(task)
-    return [c for c in chunks if c]
-
-
-def _verify_tree_count(m):
-    got = len(_tree_poset_keys(m, trees=_trees_for_m(m)))
-    want = TREE_POSET_COUNTS.get(m)
-    return got, want, (want is None or got == want)
-
-
-def is_tree_poset(P):
-    """Is the Hasse diagram of P a tree (connected, no cycles)?"""
-    U = P.hasse_diagram().to_undirected()
-    return U.is_connected() and U.is_forest()
 
 
 def is_delta_chain(P, m=None):

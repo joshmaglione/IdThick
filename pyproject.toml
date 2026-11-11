@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 authors = [{ name = "Joshua Maglione" }]
 # SageMath itself is required but is not installed by pip: install this
 # package into Sage's Python with `sage -pip install .`
-dependencies = ["numpy", "networkx"]
+dependencies = ["numpy"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: C",
