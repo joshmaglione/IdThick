@@ -1,4 +1,4 @@
-"""Tree posets and their labels P_{m,idx}.
+"""Tree posets: the labelled tree posets P_{m,idx}, and families of trees.
 
 A tree poset is a poset whose Hasse diagram is a tree. Each one on m elements
 is identified by the arc tuple of its Hasse diagram after Sage's canonical
@@ -13,6 +13,12 @@ orientations before Sage is asked for a label. Enumeration takes about 2 s for
 m = 10, 12 s for m = 11 and a minute for m = 12, once per session. For
 m <= 13 the result is checked against the published list (a hash), since the
 labels depend on Sage's canonical labelling.
+
+``star_poset``, ``binary_tree_poset`` and ``kary_tree_poset`` build star and
+complete tree posets on 0, 1, ..., with the root 0 at the bottom. Sage already
+covers the rest: ``posets.ChainPoset(n)`` is the path, ``posets.UpDownPoset(n)``
+the zigzag 0 < 1 > 2 < 3 ..., and ``P.dual()`` reverses any of them (a star
+with its centre on top, a tree with its root on top).
 """
 
 import hashlib
@@ -20,12 +26,17 @@ import warnings
 from functools import lru_cache
 from itertools import product
 
-from sage.all import DiGraph, Poset, graphs
+from sage.all import DiGraph, graphs
+
+from ._posets import _cover_arcs, _poset_from_arcs
 
 __all__ = ["tree_poset",
            "tree_index",
            "tree_posets",
-           "is_delta_chain"]
+           "is_delta_chain",
+           "star_poset",
+           "binary_tree_poset",
+           "kary_tree_poset"]
 
 # From OEIS: https://oeis.org/A000238 (oriented trees on m vertices)
 _TREE_POSET_COUNTS = {1: 1, 2: 1, 3: 3, 4: 8, 5: 27, 6: 91, 7: 350, 8: 1376,
@@ -144,11 +155,6 @@ def _orientations(edges, m):
     return out
 
 
-def _poset_from_arcs(arcs, m):
-    """The poset whose Hasse diagram is `arcs` on 0..m-1."""
-    return Poset((list(range(m)), [list(a) for a in arcs]), cover_relations=True)
-
-
 # ------------------------------------------------------------ enumeration
 def _keys_digest(keys):
     h = hashlib.sha256()
@@ -209,7 +215,6 @@ def _form_index(m):
 def tree_index(P):
     """idx such that tree_poset(m, idx) is isomorphic to the tree poset P on
     m elements."""
-    from .poset_families import _cover_arcs     # poset_families imports this module
     m = len(P)
     try:
         return _form_index(m)[_oriented_tree_form(_cover_arcs(P), m)]
@@ -239,7 +244,6 @@ def is_delta_chain(P, m=None):
     functional equation gives only when this returns True.
     """
     if m is None:
-        from .poset_families import _cover_arcs     # poset_families imports this module
         arcs, m = _cover_arcs(P), len(P)
     else:
         arcs = P
@@ -265,3 +269,32 @@ def is_delta_chain(P, m=None):
                 return False
             height[x] = (hs.pop() + 1) if hs else 0
     return True
+
+
+# ------------------------------------------------------------------ families
+def star_poset(n: int):
+    """The star on n elements: 0 is covered by each of 1, ..., n-1.
+
+    EXAMPLES::
+
+        sage: from idthick import star_poset
+        sage: sorted(star_poset(3).cover_relations())
+        [[0, 1], [0, 2]]
+    """
+    return _poset_from_arcs([(0, j) for j in range(1, n)], n)
+
+
+def kary_tree_poset(k: int, height: int):
+    """The complete k-ary tree of the given height, with the root 0 at the
+    bottom and i covered by its children k*i + 1, ..., k*i + k (for k = 1,
+    the chain on height + 1 elements)."""
+    n = sum(k ** h for h in range(height + 1))
+    inner = sum(k ** h for h in range(height))
+    return _poset_from_arcs([(i, k * i + j) for i in range(inner)
+                             for j in range(1, k + 1)], n)
+
+
+def binary_tree_poset(height: int):
+    """The complete binary tree of the given height (2^(height+1) - 1
+    elements), with the root 0 at the bottom and i covered by 2i+1 and 2i+2."""
+    return kary_tree_poset(2, height)

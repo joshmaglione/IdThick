@@ -237,7 +237,7 @@ class Database(object):
 
     def poset(self, m, idx):
         """P_{m,idx} as a Sage poset, as stored."""
-        from .trees import _poset_from_arcs
+        from ._posets import _poset_from_arcs
         return _poset_from_arcs(self.arcs(m, idx), m)
 
     def _fn(self, m, idx, n, kind):
@@ -500,7 +500,7 @@ def lookup(P, n, kind, database=True, factored=False, verbose=False):
     m, n = len(P), int(n)
     if mmax is not None and m > mmax:
         return None
-    from .poset_families import _cover_arcs
+    from ._posets import _cover_arcs
     from .trees import _canonical_arcs
     arcs = json.dumps([[int(a), int(b)] for a, b in _canonical_arcs(_cover_arcs(P), m)])
     try:

@@ -17,7 +17,7 @@ from functools import lru_cache, wraps
 import numpy as np
 
 from . import _kernel
-from .poset_families import _cover_arcs, _gap_factors, _in_out_sets
+from ._posets import _cover_arcs, _gap_factors, _in_out_sets
 
 __all__ = ["bounded_P_partitions",
            "clear_cache"]

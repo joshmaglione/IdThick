@@ -20,9 +20,9 @@ threads. Forking uses Sage's own ``parallel``.
 from sage.parallel.decorate import parallel
 
 from ._kernel import default_threads
-from .poset_families import _cover_arcs
-from .gen_functions import _lattice_context
-from .gen_functions_fast import local_zeta_function
+from ._posets import _cover_arcs
+from .P_partitions import _lattice_context
+from .zeta_functions import local_zeta_function
 
 __all__ = ["compute_many"]
 

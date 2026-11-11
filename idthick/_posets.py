@@ -1,53 +1,21 @@
-"""Families of forest posets, and the forest data the zeta functions run on.
+"""Low-level poset helpers shared by the rest of the package.
 
-``star_poset``, ``binary_tree_poset`` and ``kary_tree_poset`` build star and
-complete tree posets on 0, 1, ..., with the root 0 at the bottom. Sage already
-covers the rest: ``posets.ChainPoset(n)`` is the path, ``posets.UpDownPoset(n)``
-the zigzag 0 < 1 > 2 < 3 ..., and ``P.dual()`` reverses any of them (a star
-with its centre on top, a tree with its root on top).
-
-The (D, N^-, N^+) decomposition of a forest (one root per component, and the
-edges pointing towards and away from the roots) is what the zeta functions run
-on; ``_in_out_sets`` reads it straight off the cover relations of a Sage poset.
+``_poset_from_arcs`` builds a poset from its Hasse diagram, ``_cover_arcs``
+reads the Hasse diagram of a poset as position pairs, and ``_in_out_sets``
+gives the (D, N^-, N^+) decomposition of a forest (one root per component,
+and the edges pointing towards and away from the roots) that the zeta
+functions run on; ``_gap_factors`` turns it into the q-binomial factors of a
+gap.
 """
 
-from .trees import _poset_from_arcs
-
-__all__ = ["star_poset",
-           "binary_tree_poset",
-           "kary_tree_poset"]
+from sage.all import Poset
 
 
-# ------------------------------------------------------------------ families
-def star_poset(n: int):
-    """The star on n elements: 0 is covered by each of 1, ..., n-1.
-
-    EXAMPLES::
-
-        sage: from idthick import star_poset
-        sage: sorted(star_poset(3).cover_relations())
-        [[0, 1], [0, 2]]
-    """
-    return _poset_from_arcs([(0, j) for j in range(1, n)], n)
+def _poset_from_arcs(arcs, m):
+    """The poset whose Hasse diagram is `arcs` on 0..m-1."""
+    return Poset((list(range(m)), [list(a) for a in arcs]), cover_relations=True)
 
 
-def kary_tree_poset(k: int, height: int):
-    """The complete k-ary tree of the given height, with the root 0 at the
-    bottom and i covered by its children k*i + 1, ..., k*i + k (for k = 1,
-    the chain on height + 1 elements)."""
-    n = sum(k ** h for h in range(height + 1))
-    inner = sum(k ** h for h in range(height))
-    return _poset_from_arcs([(i, k * i + j) for i in range(inner)
-                             for j in range(1, k + 1)], n)
-
-
-def binary_tree_poset(height: int):
-    """The complete binary tree of the given height (2^(height+1) - 1
-    elements), with the root 0 at the bottom and i covered by 2i+1 and 2i+2."""
-    return kary_tree_poset(2, height)
-
-
-# ------------------------------------------------------------- fast direct
 def _cover_arcs(P):
     """Cover relations of P as position pairs (a, b), a < b in P, so that a
     P-partition v satisfies v[a] >= v[b]. Positions index P._elements."""
