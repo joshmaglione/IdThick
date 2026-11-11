@@ -743,8 +743,7 @@ static inline void accumulate(const ctx_t *C, const mont_t *M, const scratch_t *
 /* Groups smaller than this go pair by pair. Measured: the pairwise loop is
  * limited by reading h[w], not by the multiplications, so grouping only pays
  * for large groups (about +10% at n = 2, where groups have 40-80 pairs). */
-static int group_min = 32;
-void ifk_set_group_min(int g) { group_min = g < 1 ? 1 : g; }
+enum { group_min = 32 };
 static inline void accumulate_grouped(const ctx_t *C, const mont_t *M, scratch_t *W, i64 i, int Kc, int kc, u64 *acc)
 {
     const u64 pR = M->pR;
@@ -840,9 +839,6 @@ static void batch_padic(job_t *J, scratch_t *W, i64 k0, int kc)
     }
 }
 
-static int top_weights = 1;               /* 0: per-point weights (testing) */
-void ifk_set_top_weights(int on) { top_weights = on ? 1 : 0; }
-
 static void batch_top(job_t *J, scratch_t *W, i64 k0, int kc)
 {
     const ctx_t *C = J->C; const mont_t *M = &J->M;
@@ -853,7 +849,7 @@ static void batch_top(job_t *J, scratch_t *W, i64 k0, int kc)
     for (int k = 0; k < kc; k++) W->tot[k] = 0;
     /* the weights 1/(|v| s - xi(v)) depend only on (|v|, xi(v)): invert each
      * distinct pair once for all lanes (one inversion for the whole batch) */
-    int shared = C->nw > 0 && top_weights;
+    int shared = C->nw > 0;
     if (shared) {
         size_t nwk = (size_t)C->nw * Kc;
         for (i64 w = 0; w < C->nw; w++) {

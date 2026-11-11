@@ -237,8 +237,8 @@ class Database(object):
 
     def poset(self, m, idx):
         """P_{m,idx} as a Sage poset, as stored."""
-        from .trees import poset_from_arcs
-        return poset_from_arcs(self.arcs(m, idx), m)
+        from .trees import _poset_from_arcs
+        return _poset_from_arcs(self.arcs(m, idx), m)
 
     def _fn(self, m, idx, n, kind):
         row = self.conn.execute(
@@ -321,9 +321,9 @@ class Database(object):
     def coverage(self):
         """{(kind, m, n): (rows stored, tree posets on m elements)}. A lite
         database stores some rows of a cell, the full one every row."""
-        from .trees import TREE_POSET_COUNTS
+        from .trees import _TREE_POSET_COUNTS
         tot = dict(self.conn.execute("SELECT m, count(*) FROM posets GROUP BY m"))
-        tot.update(TREE_POSET_COUNTS)
+        tot.update(_TREE_POSET_COUNTS)
         return {(KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
             "SELECT i.kind, p.m, i.n, count(*) FROM invariants i JOIN posets p USING (poset_id) "
             "GROUP BY i.kind, p.m, i.n")}

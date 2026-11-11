@@ -9,13 +9,11 @@ public is available from the top level.
 
 from .gen_functions_fast import (local_zeta_function, topological_zeta_function,
                                  P_Igusa, reduced_zeta_function)
-from .gen_functions import lattice_points, lattice_point_tuples, clear_cache  
+from .gen_functions import bounded_P_partitions, clear_cache  
 from .poset_families import star_poset, binary_tree_poset, kary_tree_poset
-from .trees import (tree_poset, tree_index, tree_posets, poset_from_arcs,  
-                    is_delta_chain, TREE_POSET_COUNTS)
+from .trees import tree_poset, tree_index, tree_posets, is_delta_chain
 from .parallel import compute_many  
 from .database import Database, set_database, database_info  
-from ._kernel import build as build_kernel  
 from ._reconstruct import ReconstructionError  
 
 __version__ = "0.1.0"

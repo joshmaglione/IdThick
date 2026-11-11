@@ -25,12 +25,10 @@ from sage.all import DiGraph, Poset, graphs
 __all__ = ["tree_poset",
            "tree_index",
            "tree_posets",
-           "poset_from_arcs",
-           "is_delta_chain",
-           "TREE_POSET_COUNTS"]
+           "is_delta_chain"]
 
 # From OEIS: https://oeis.org/A000238 (oriented trees on m vertices)
-TREE_POSET_COUNTS = {1: 1, 2: 1, 3: 3, 4: 8, 5: 27, 6: 91, 7: 350, 8: 1376,
+_TREE_POSET_COUNTS = {1: 1, 2: 1, 3: 3, 4: 8, 5: 27, 6: 91, 7: 350, 8: 1376,
                      9: 5743, 10: 24635, 11: 108968, 12: 492180, 13: 2266502}
 
 # SHA-256 of the sorted key list for each m (as compact JSON: [[[a,b],...],...]).
@@ -146,7 +144,7 @@ def _orientations(edges, m):
     return out
 
 
-def poset_from_arcs(arcs, m):
+def _poset_from_arcs(arcs, m):
     """The poset whose Hasse diagram is `arcs` on 0..m-1."""
     return Poset((list(range(m)), [list(a) for a in arcs]), cover_relations=True)
 
@@ -184,7 +182,7 @@ def _tree_poset_keys(m):
 # ------------------------------------------------------------ public API
 def tree_posets(m):
     """Every tree poset on m elements, in label order: entry idx is P_{m,idx}."""
-    return [poset_from_arcs(k, m) for k in _tree_poset_keys(m)]
+    return [_poset_from_arcs(k, m) for k in _tree_poset_keys(m)]
 
 
 def tree_poset(m, index):
@@ -192,19 +190,19 @@ def tree_poset(m, index):
 
     EXAMPLES::
 
-        sage: from IdThick import tree_poset, tree_index, TREE_POSET_COUNTS
+        sage: from idthick import tree_poset, tree_index, tree_posets
         sage: P = tree_poset(4, 5); P
         Finite poset containing 4 elements
         sage: tree_index(P)
         5
-        sage: TREE_POSET_COUNTS[4]
+        sage: len(tree_posets(4))
         8
     """
     keys = _tree_poset_keys(m)
     if not 0 <= index < len(keys):
         raise IndexError("there are %d tree posets on %d elements; index %r is out of range"
                          % (len(keys), m, index))
-    return poset_from_arcs(keys[index], m)
+    return _poset_from_arcs(keys[index], m)
 
 
 @lru_cache(maxsize=None)
@@ -238,10 +236,10 @@ def is_delta_chain(P, m=None):
 
     EXAMPLES::
 
-        sage: from IdThick import is_delta_chain, poset_from_arcs
-        sage: is_delta_chain(poset_from_arcs([(0, 1), (1, 2)], 3))
+        sage: from idthick import is_delta_chain
+        sage: is_delta_chain(Poset(([0, 1, 2], [[0, 1], [1, 2]])))
         True
-        sage: is_delta_chain(poset_from_arcs([(0, 1), (1, 2), (0, 3)], 4))
+        sage: is_delta_chain(Poset(([0, 1, 2, 3], [[0, 1], [1, 2], [0, 3]])))
         False
 
     For the local zeta functions this decides the functional equation: it is

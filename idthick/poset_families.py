@@ -11,7 +11,7 @@ edges pointing towards and away from the roots) is what the zeta functions run
 on; ``_in_out_sets`` reads it straight off the cover relations of a Sage poset.
 """
 
-from .trees import poset_from_arcs
+from .trees import _poset_from_arcs
 
 __all__ = ["star_poset",
            "binary_tree_poset",
@@ -28,7 +28,7 @@ def star_poset(n: int):
         sage: sorted(star_poset(3).cover_relations())
         [[0, 1], [0, 2]]
     """
-    return poset_from_arcs([(0, j) for j in range(1, n)], n)
+    return _poset_from_arcs([(0, j) for j in range(1, n)], n)
 
 
 def kary_tree_poset(k: int, height: int):
@@ -37,8 +37,8 @@ def kary_tree_poset(k: int, height: int):
     the chain on height + 1 elements)."""
     n = sum(k ** h for h in range(height + 1))
     inner = sum(k ** h for h in range(height))
-    return poset_from_arcs([(i, k * i + j) for i in range(inner)
-                            for j in range(1, k + 1)], n)
+    return _poset_from_arcs([(i, k * i + j) for i in range(inner)
+                             for j in range(1, k + 1)], n)
 
 
 def binary_tree_poset(height: int):

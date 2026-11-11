@@ -171,9 +171,8 @@ class Context(object):
             raise RuntimeError("IdThick kernel: " + _ERRORS.get(err.value, "error %d" % err.value))
         info = np.zeros(12, dtype=np.int64)
         L.ifk_ctx_info(self._h, _ptr(info))
-        (self.npoints, self.npairs, self.nsig, self.maxxi, self.minxi,
-         self.maxsum, self.dense, self.ngroups, self.nweights,
-         self.maxlayer) = [int(x) for x in info[:10]]
+        self.npoints, self.npairs, self.nsig, self.minxi = (
+            int(info[i]) for i in (0, 1, 2, 4))
         self._cache = {}
 
     def nbytes(self):

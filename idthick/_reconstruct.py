@@ -217,23 +217,6 @@ class Factor(object):
             return [0, 1]
         return None
 
-    def grid(self, p, xs, ts):
-        """Values on the grid rows xs x columns ts (numpy uint64)."""
-        xs = np.asarray(xs, dtype=np.uint64)
-        ts = np.asarray(ts, dtype=np.uint64)
-        if self.kind == "cyclo":
-            u = (_powvec(xs, self.a, p)[:, None] * _powvec(ts, self.b, p)[None, :]) % p
-            acc = np.zeros_like(u)
-            for c in reversed(cyclotomic(self.d)):
-                acc = (acc * u + (c % p)) % p
-            return acc
-        if self.kind == "lin":
-            row = (ts * (self.b % p) + (p - self.a % p)) % p
-            return np.broadcast_to(row[None, :], (len(xs), len(ts))).copy()
-        if self.kind == "monoX":
-            return np.broadcast_to((xs % p)[:, None], (len(xs), len(ts))).copy()
-        return np.broadcast_to((ts % p)[None, :], (len(xs), len(ts))).copy()
-
     def value(self, p, x, t):
         if self.kind == "cyclo":
             return _polyval([c % p for c in cyclotomic(self.d)], pow(x, self.a, p) * pow(t, self.b, p) % p, p)
@@ -504,44 +487,6 @@ def _ratrecon(u, M, Nb, Db):
     return (r1, s1) if s1 > 0 else (-r1, -s1)
 
 
-def _grid_values(problem, p, xs, ts, used, rng, threads):
-    """Z on the grid xs x ts; nodes where a denominator vanishes are replaced
-    (a whole row in X, or a column for univariate problems) and redone."""
-    rows, cols = len(xs), len(ts)
-    vals = np.zeros((rows, cols), dtype=np.uint64)
-    if problem.nvars == 1:
-        todo = list(range(cols))
-        while todo:
-            T = np.array([ts[j] for j in todo], dtype=np.uint32)
-            v, b = problem.evaluate(p, np.ones(len(todo), dtype=np.uint32), T, threads)
-            again = []
-            for r, j in enumerate(todo):
-                if b[r]:
-                    ts[j] = _sample(rng, p, 1, used, problem.valid_T)[0]
-                    again.append(j)
-                else:
-                    vals[0, j] = v[r]
-            todo = again
-        return vals
-    todo = list(range(rows))
-    usedx = set(xs)
-    while todo:
-        Xg = np.repeat(np.array([xs[i] for i in todo], dtype=np.uint32), cols)
-        Tg = np.tile(np.array(ts, dtype=np.uint32), len(todo))
-        v, b = problem.evaluate(p, Xg, Tg, threads)
-        v = v.reshape(len(todo), cols)
-        b = b.reshape(len(todo), cols)
-        again = []
-        for r, i in enumerate(todo):
-            if b[r].any():
-                xs[i] = _sample(rng, p, 1, usedx, problem.valid_X)[0]
-                again.append(i)
-            else:
-                vals[i] = v[r]
-        todo = again
-    return vals
-
-
 def _check(problem, terms, factors, shape, rng, threads, npts=3, prime_index=0):
     """Does N/D agree with the kernel at random points mod a check prime?"""
     p = CHECK_PRIMES[prime_index % len(CHECK_PRIMES)]
@@ -629,14 +574,6 @@ class Layout(object):
         """(r, s) exponents of X^a T^b."""
         return (a * self.X[0] + b * self.T[0], a * self.X[1] + b * self.T[1])
 
-    def old_exp(self, ip, jp):
-        """(i, j) of the monomial r^ip s^jp."""
-        if self.mode == "t":
-            return ip, jp + self.k * ip
-        if self.mode == "q":
-            return ip + self.k * jp, jp
-        return ip, jp
-
     def size(self):
         return (self.R + 1) * (self.S + 1)
 
@@ -657,19 +594,6 @@ def _pw(p, v, e):
 def _outer(p, rn, sn, a, b):
     """The grid r^a s^b over row nodes rn and column nodes sn."""
     return (_pw(p, rn, a)[:, None] * _pw(p, sn, b)[None, :]) % p
-
-
-def _factor_grid(p, f, L, rn, sn):
-    if f.kind == "cyclo":
-        u = _outer(p, rn, sn, *L.mono(f.a, f.b))
-        acc = np.zeros_like(u)
-        for c in reversed(cyclotomic(f.d)):
-            acc = (acc * u + (c % p)) % p
-        return acc
-    if f.kind == "lin":
-        Tg = _outer(p, rn, sn, *L.T)
-        return (Tg * (f.b % p) + (p - f.a % p)) % p
-    return _outer(p, rn, sn, *(L.X if f.kind == "monoX" else L.T))
 
 
 def _factor_values(p, f, X, T):

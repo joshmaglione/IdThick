@@ -51,7 +51,7 @@ from sage.rings.fraction_field_element import FractionFieldElement_1poly_field
 from . import _reconstruct
 from . import database as _database
 from .poset_families import _cover_arcs
-from .gen_functions import lattice_points, _lattice_context
+from .gen_functions import bounded_P_partitions, _lattice_context
 from .trees import is_delta_chain
 
 __all__ = ["local_zeta_function",
@@ -99,7 +99,7 @@ def _padic_ring(P, n, sub):
         return PolynomialRing(QQ, ["t%s" % (x,) for x in elts])
     if sub == "reduced":
         return PolynomialRing(QQ, "t")
-    L = lattice_points(P, n)
+    L = bounded_P_partitions(P, n)
     return PolynomialRing(QQ, ["Y"] + ["T%s" % _to_str(v) for v in L]
                           + ["T%s" % _to_str([n] * len(P))])
 
@@ -559,7 +559,7 @@ def _exact_padic(P, n, sub, backend, verbose, factored=False):
         outer = [n] * m
     else:                                   # one variable per lattice point
         ysign, var = 1, 0
-        L = lattice_points(P, n)
+        L = bounded_P_partitions(P, n)
         where = {tuple(int(x) for x in v): k + 1 for k, v in enumerate(L)}
 
         def xmono(i):
