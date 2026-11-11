@@ -9,7 +9,8 @@ computed with:
     invariants  (poset_id, n, kind, fn_id, ...)     one row per computed invariant
     rows                                             a view joining everything
 
-kind: 0 = local ('padic', in q and t), 1 = topological (in s).
+kind: 0 = local (in q and t; 'padic' inside the file), 1 = topological (in
+s). The ``kind`` arguments below are 'local' and 'topological'.
 
 A function Z = N / D is stored in canonical form (integer coefficients, no
 common integer factor, denominator with positive leading coefficient). The
@@ -20,19 +21,21 @@ stored as its factorization, which always has the form
     local        D = c * q^E * t^F * prod Phi_d(q^a t^b)^e     (a, b coprime)
     topological  D = c * s^K * prod (b s - a)^e                (a, b coprime, b > 0)
 
-so the real poles and their orders are read off it (denominator_poles):
+so the real poles and their orders are read off it (Database.poles):
 Phi_1(q^a t^b)^e is a pole at s = a/b of order e (t = q^-s), and likewise
 (b s - a)^e and s^K.
 
-    sage: from IdThick import Database
-    sage: db = Database("IdThick.db")                     # doctest: +SKIP
+    sage: from idthick import Database, download_database
+    sage: download_database("lite")                       # doctest: +SKIP
+    sage: db = Database()                                 # doctest: +SKIP
     sage: db.invariant(10, 24316, 2)                      # doctest: +SKIP
     sage: db.invariant(10, 24316, 2, kind="topological")  # doctest: +SKIP
     sage: db.poles(10, 24316, 2)                          # doctest: +SKIP
     sage: db.poset(10, 24316)                             # doctest: +SKIP
 
-Reading zstd-compressed numerators needs Python >= 3.14 or
-``sage -pip install zstandard``.
+Reading zstd-compressed numerators uses Python's own zstd module (Python
+>= 3.14) or the ``zstandard`` package, which is installed with IdThick on
+older versions.
 
 Lookups. When a database is found, the coarse ``local_zeta_function`` and
 ``topological_zeta_function`` read stored functions from it instead of
@@ -42,7 +45,11 @@ found, in this order, from
 1. ``set_database(path)`` (``set_database(False)`` turns lookups off);
 2. the environment variable IDTHICK_DB;
 3. ``IdThick-full.db``, then ``IdThick-lite.db``, in the data folder
-   ``$DOT_SAGE/IdThick`` (usually ``~/.sage/IdThick``).
+   ``$DOT_SAGE/IdThick`` (usually ``~/.sage/IdThick``), which is where
+   ``download_database`` saves them.
+
+``Database()`` with no path opens the same file (or, if lookups are turned
+off, the one 2. or 3. would give).
 
 A poset is matched by the arcs of its canonically relabelled Hasse diagram,
 as the database stores them, so a hit is always a poset isomorphic to P;
@@ -50,19 +57,48 @@ anything not stored is computed as usual. ``database_info()`` says which
 file is in use and what it holds.
 """
 
+import hashlib
 import json
 import lzma
 import math
 import os
 import pathlib
 import sqlite3
+import tempfile
+import urllib.parse
+import urllib.request
+import warnings
 from fractions import Fraction
 
-SCHEMA_VERSION = 1
-KINDS = {"padic": 0, "p-adic": 0, "local": 0, "topological": 1, "top": 1, 0: 0, 1: 1}
-KIND_NAMES = {0: "padic", 1: "topological"}
+import flint
+from sage.all import Factorization, PolynomialRing, QQ, ZZ, cyclotomic_polynomial
+from sage.rings.fraction_field_element import FractionFieldElement
 
-__all__ = ["Database", "denominator_poles", "set_database", "database_info"]
+from ._posets import _cover_arcs, _poset_from_arcs
+from ._reconstruct import cyclotomic
+from .trees import _TREE_POSET_COUNTS, _canonical_arcs
+
+_SCHEMA_VERSION = 1
+_KINDS = {"local": 0, "topological": 1}          # kind argument -> stored kind
+_KIND_NAMES = {0: "local", 1: "topological"}     # stored kind -> kind argument
+_VIEW_KINDS = {0: "padic", 1: "topological"}     # stored kind -> its name in the rows view
+
+__all__ = ["Database", "set_database", "database_info", "download_database"]
+
+
+def _kind(kind):
+    """The stored kind (0 or 1) of kind='local' or 'topological'."""
+    try:
+        return _KINDS[kind]
+    except (KeyError, TypeError):
+        raise ValueError("kind must be 'local' or 'topological'") from None
+
+
+def _user_row(row):
+    """A row of the rows view, with its kind named as the kind argument."""
+    if row.get("kind") == "padic":
+        row["kind"] = "local"
+    return row
 
 
 # ------------------------------------------------------------------ codecs
@@ -120,7 +156,7 @@ class _Reader(object):
         return u >> 1 if not u & 1 else -((u + 1) >> 1)
 
 
-def decode_numerator(payload):
+def _decode_numerator(payload):
     r = _Reader(payload)
     if r.uint() != 1:
         raise ValueError("unknown numerator payload version")
@@ -145,7 +181,7 @@ def decode_numerator(payload):
     return N
 
 
-def decode_denominator(blob):
+def _decode_denominator(blob):
     r = _Reader(bytes(blob))
     if r.uint() != 1:
         raise ValueError("unknown denominator version")
@@ -158,7 +194,7 @@ def decode_denominator(blob):
 
 
 # ------------------------------------------------------------------ reading
-def denominator_poles(den, kind=None):
+def _denominator_poles(den, kind=None):
     """The real poles of Z = N/D with their orders, read off the stored
     denominator: a sorted list of (a, b, order), one per pole s = a/b in lowest
     terms (b > 0).
@@ -171,7 +207,7 @@ def denominator_poles(den, kind=None):
     poles of Z with their true orders. About 15-25 microseconds per function.
     """
     if kind is None:
-        kind, D = decode_denominator(den) if isinstance(den, (bytes, bytearray, memoryview)) else den
+        kind, D = _decode_denominator(den) if isinstance(den, (bytes, bytearray, memoryview)) else den
     else:
         D = den
     poles = {}
@@ -190,22 +226,23 @@ def denominator_poles(den, kind=None):
     return sorted((a, b, o) for (a, b), o in poles.items())
 
 
-def _phi(d):
-    from ._reconstruct import cyclotomic
-    return cyclotomic(d)
-
-
 class Database(object):
     """Read-only access to an IdThick database.
 
-    ``path`` is the database file (default: the environment variable
-    IDTHICK_DB). The file is opened read-only and is never changed.
+    ``path`` is the database file. By default it is the one the zeta
+    functions read from: the file given to ``set_database``, else the
+    environment variable IDTHICK_DB, else IdThick-full.db or IdThick-lite.db
+    in the data folder ($DOT_SAGE/IdThick, usually ~/.sage/IdThick), which is
+    where ``download_database`` puts them. The file is opened read-only and is
+    never changed.
     """
 
     def __init__(self, path=None, check_same_thread=True):
-        path = path or os.environ.get("IDTHICK_DB")
+        path = path or _chosen or _default_database()
         if not path:
-            raise ValueError("give the path of the database file (or set IDTHICK_DB)")
+            raise FileNotFoundError("no IdThick database found: download one with "
+                                    "download_database('lite') or download_database('full'), "
+                                    "or give its path")
         if not os.path.exists(path):
             raise FileNotFoundError("no database at %s" % path)
         self.path = path
@@ -215,8 +252,8 @@ class Database(object):
             version = self.conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
         except sqlite3.Error:
             version = None
-        if version is None or int(version[0]) != SCHEMA_VERSION:
-            raise ValueError("%s is not an IdThick database (schema version %d)" % (path, SCHEMA_VERSION))
+        if version is None or int(version[0]) != _SCHEMA_VERSION:
+            raise ValueError("%s is not an IdThick database (schema version %d)" % (path, _SCHEMA_VERSION))
 
     def close(self):
         self.conn.close()
@@ -237,15 +274,14 @@ class Database(object):
 
     def poset(self, m, idx):
         """P_{m,idx} as a Sage poset, as stored."""
-        from ._posets import _poset_from_arcs
         return _poset_from_arcs(self.arcs(m, idx), m)
 
     def _fn(self, m, idx, n, kind):
         row = self.conn.execute(
             "SELECT i.fn_id FROM invariants i JOIN posets p USING (poset_id) "
-            "WHERE p.m = ? AND p.idx = ? AND i.n = ? AND i.kind = ?", (m, idx, n, KINDS[kind])).fetchone()
+            "WHERE p.m = ? AND p.idx = ? AND i.n = ? AND i.kind = ?", (m, idx, n, _kind(kind))).fetchone()
         if row is None:
-            raise KeyError("P_{%d,%d} at n = %d (%s) is not in the database" % (m, idx, n, KIND_NAMES[KINDS[kind]]))
+            raise KeyError("P_{%d,%d} at n = %d (%s) is not in the database" % (m, idx, n, kind))
         return row[0]
 
     # functions
@@ -259,8 +295,8 @@ class Database(object):
         ((N as a dict of coefficients, the denominator's factor list))."""
         kind, num, den = self.conn.execute("SELECT kind, num, den FROM functions WHERE fn_id = ?",
                                            (fn_id,)).fetchone()
-        N = decode_numerator(_unpack(num))
-        _, D = decode_denominator(den)
+        N = _decode_numerator(_unpack(num))
+        _, D = _decode_denominator(den)
         if form == "raw":
             return N, D
         if form == "flint":
@@ -271,34 +307,34 @@ class Database(object):
             return _to_factored(N, D, kind)
         raise ValueError("form must be 'sage', 'factored', 'flint' or 'raw'")
 
-    def invariant(self, m, idx, n, kind="padic", form="sage"):
-        """The stored invariant of P_{m,idx} at n: kind 'padic' (or 'local':
-        the coarse local zeta function) or 'topological' (the coarse
-        topological zeta function). See function() for `form`."""
+    def invariant(self, m, idx, n, kind="local", form="sage"):
+        """The stored invariant of P_{m,idx} at n: kind 'local' (the coarse
+        local zeta function) or 'topological' (the coarse topological zeta
+        function). See function() for `form`."""
         return self.function(self._fn(m, idx, n, kind), form)
 
-    def poles(self, m, idx, n, kind="padic"):
+    def poles(self, m, idx, n, kind="local"):
         """{s: order} for the real poles of the invariant, in increasing s."""
         return self.function_poles(self._fn(m, idx, n, kind))
 
     def function_poles(self, fn_id):
         """{s: order} for the real poles of a stored function, in increasing s,
-        read off its denominator (see denominator_poles)."""
+        read off its denominator."""
         (den,) = self.conn.execute("SELECT den FROM functions WHERE fn_id = ?", (fn_id,)).fetchone()
-        return dict(sorted((Fraction(a, b), o) for a, b, o in denominator_poles(den)))
+        return dict(sorted((Fraction(a, b), o) for a, b, o in _denominator_poles(den)))
 
-    def record(self, m, idx, n, kind="padic"):
+    def record(self, m, idx, n, kind="local"):
         """Everything stored about the invariant of P_{m,idx} at n: degrees,
         fingerprint, functional equation, time, threads, machine, code."""
         cur = self.conn.execute(
             "SELECT * FROM rows WHERE m = ? AND idx = ? AND n = ? AND kind = ?",
-            (m, idx, n, KIND_NAMES[KINDS[kind]]))
+            (m, idx, n, _VIEW_KINDS[_kind(kind)]))
         row = cur.fetchone()
         if row is None:
             raise KeyError("not in the database")
-        return dict(zip([d[0] for d in cur.description], row))
+        return _user_row(dict(zip([d[0] for d in cur.description], row)))
 
-    def same_function(self, m, idx, n, kind="padic"):
+    def same_function(self, m, idx, n, kind="local"):
         """The other (m, idx, n) with exactly the same rational function."""
         fn = self._fn(m, idx, n, kind)
         return [(a, b, c) for a, b, c in self.conn.execute(
@@ -309,26 +345,25 @@ class Database(object):
         """Iterate over stored invariants as dicts (m, idx, n, kind, fn_id, ...);
         get the function itself with db.function(row['fn_id'])."""
         q, args = "SELECT * FROM rows WHERE 1", []
-        for col, val in (("kind", KIND_NAMES[KINDS[kind]] if kind is not None else None), ("m", m), ("n", n)):
+        for col, val in (("kind", _VIEW_KINDS[_kind(kind)] if kind is not None else None), ("m", m), ("n", n)):
             if val is not None:
                 q += " AND %s = ?" % col
                 args.append(val)
         cur = self.conn.execute(q + " ORDER BY kind, m, n, idx", args)
         cols = [d[0] for d in cur.description]
         for row in cur:
-            yield dict(zip(cols, row))
+            yield _user_row(dict(zip(cols, row)))
 
     def coverage(self):
         """{(kind, m, n): (rows stored, tree posets on m elements)}. A lite
         database stores some rows of a cell, the full one every row."""
-        from .trees import _TREE_POSET_COUNTS
         tot = dict(self.conn.execute("SELECT m, count(*) FROM posets GROUP BY m"))
         tot.update(_TREE_POSET_COUNTS)
-        return {(KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
+        return {(_KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
             "SELECT i.kind, p.m, i.n, count(*) FROM invariants i JOIN posets p USING (poset_id) "
             "GROUP BY i.kind, p.m, i.n")}
 
-    def check(self, predicate, kind="padic", m=None, n=None):
+    def check(self, predicate, kind="local", m=None, n=None):
         """[(m, idx, n)] for which predicate(P, n, m, idx, Z) is False."""
         bad = []
         for r in self.rows(kind=kind, m=m, n=n):
@@ -338,8 +373,6 @@ class Database(object):
 
 
 def _to_sage(N, D, kind):
-    from sage.all import PolynomialRing, QQ, ZZ, cyclotomic_polynomial
-    from sage.rings.fraction_field_element import FractionFieldElement
     if kind == 0:
         R = PolynomialRing(QQ, ["q", "t"])
         q, t = R.gens()
@@ -360,7 +393,6 @@ def _to_sage(N, D, kind):
 
 
 def _to_factored(N, D, kind):
-    from sage.all import Factorization, PolynomialRing, QQ, cyclotomic_polynomial
     if kind == 0:
         R = PolynomialRing(QQ, ["q", "t"])
         q, t = R.gens()
@@ -376,14 +408,13 @@ def _to_factored(N, D, kind):
 
 
 def _to_flint(N, D, kind):
-    import flint
     if kind == 0:
         ctx = flint.fmpz_mpoly_ctx.get(("q", "t"), "lex")
         Np = ctx.from_dict(N)
         c, E, F, cyc = D
         Dp = ctx.from_dict({(E, F): c})
         for a, b, d, e in cyc:
-            Dp *= ctx.from_dict({(a * k, b * k): co for k, co in enumerate(_phi(d)) if co}) ** e
+            Dp *= ctx.from_dict({(a * k, b * k): co for k, co in enumerate(cyclotomic(d)) if co}) ** e
     else:
         ctx = flint.fmpz_mpoly_ctx.get(("s",), "lex")
         Np = ctx.from_dict({(j,): c for j, c in N.items()})
@@ -395,12 +426,12 @@ def _to_flint(N, D, kind):
 
 
 # ------------------------------------------------------------------ lookups
-DATABASE_FILES = ("IdThick-full.db", "IdThick-lite.db")
+_DATABASE_FILES = ("IdThick-full.db", "IdThick-lite.db")
 _chosen = None          # set_database: None = find one, False = off, or a path
 _open = {}              # (path, pid) -> (Database, largest m)
 
 
-def data_folder():
+def _data_folder():
     """The folder searched for IdThick-full.db and IdThick-lite.db:
     $DOT_SAGE/IdThick, usually ~/.sage/IdThick."""
     dot = os.environ.get("DOT_SAGE")
@@ -425,17 +456,20 @@ def set_database(path=None):
     _chosen = path
 
 
-def find_database():
+def _find_database():
     """The database file lookups would use now, or None."""
     if _chosen is False:
         return None
-    if _chosen:
-        return _chosen
+    return _chosen or _default_database()
+
+
+def _default_database():
+    """IDTHICK_DB, else the first of _DATABASE_FILES in the data folder, or None."""
     env = os.environ.get("IDTHICK_DB")
     if env:
         return env
-    for name in DATABASE_FILES:
-        path = os.path.join(data_folder(), name)
+    for name in _DATABASE_FILES:
+        path = os.path.join(_data_folder(), name)
         if os.path.exists(path):
             return path
     return None
@@ -456,9 +490,9 @@ def _get(path):
 def database_info():
     """Which database lookups use and what it holds, as a dict (path None if
     there is none)."""
-    path = find_database()
+    path = _find_database()
     info = {"path": path, "searched": "set_database(), IDTHICK_DB, then %s and %s in %s"
-            % (DATABASE_FILES + (data_folder(),))}
+            % (_DATABASE_FILES + (_data_folder(),))}
     if path is None:
         return info
     db, mmax = _get(path)
@@ -470,6 +504,69 @@ def database_info():
     return info
 
 
+# ---------------------------------------------------------------- download
+# The Zenodo record holding IdThick-full.db and IdThick-lite.db: its number,
+# as in https://zenodo.org/records/<number>. None until they are published.
+_ZENODO_RECORD = None
+_ZENODO_FILES = "https://zenodo.org/api/records/%s/files"
+
+
+def download_database(which="lite", folder=None):
+    """Download the 'lite' or 'full' IdThick database from Zenodo and return
+    the path of the file.
+
+    It is saved in ``folder``, by default the data folder ($DOT_SAGE/IdThick,
+    usually ~/.sage/IdThick), where the zeta functions and ``Database()`` find
+    it; saved anywhere else, point to it with ``set_database`` or IDTHICK_DB.
+    The download is checked against the checksum Zenodo lists for the file,
+    and the file appears only once it is complete. A file that is already
+    there is not downloaded again.
+    """
+    if which not in ("lite", "full"):
+        raise ValueError("which must be 'lite' or 'full'")
+    if _ZENODO_RECORD is None:
+        raise RuntimeError("the IdThick databases are not published yet")
+    name = "IdThick-%s.db" % which
+    folder = _data_folder() if folder is None else os.fspath(folder)
+    path = os.path.join(folder, name)
+    if os.path.exists(path):
+        print("%s is already there" % path)
+        return path
+    listing = _ZENODO_FILES % _ZENODO_RECORD
+    with urllib.request.urlopen(listing) as r:
+        entries = json.load(r)["entries"]
+    if isinstance(entries, dict):
+        entries = list(entries.values())
+    entry = next((e for e in entries if e["key"] == name), None)
+    if entry is None:
+        raise RuntimeError("Zenodo record %s has no file %s" % (_ZENODO_RECORD, name))
+    url = (entry.get("links", {}).get("content")
+           or "%s/%s/content" % (listing, urllib.parse.quote(name)))
+    algorithm, expected = entry["checksum"].split(":", 1)
+    os.makedirs(folder, exist_ok=True)
+    print("downloading %s (%.0f MB) to %s" % (name, entry["size"] / 2 ** 20, folder))
+    fd, tmp = tempfile.mkstemp(prefix=name, suffix=".part", dir=folder)
+    try:
+        h = hashlib.new(algorithm)
+        with os.fdopen(fd, "wb") as out, urllib.request.urlopen(url) as r:
+            while True:
+                chunk = r.read(1 << 20)
+                if not chunk:
+                    break
+                out.write(chunk)
+                h.update(chunk)
+        if h.hexdigest() != expected:
+            raise RuntimeError("the download of %s does not match its checksum; "
+                               "please try again" % name)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+    print("saved %s" % path)
+    return path
+
+
 _warned = set()
 
 
@@ -477,37 +574,38 @@ def _warn(path, err):
     # never let the database stand in the way of a computation, but say so once
     if path not in _warned:
         _warned.add(path)
-        import warnings
         warnings.warn("IdThick: could not read the database %s (%s: %s); computing "
                       "instead" % (path, type(err).__name__, err), stacklevel=4)
 
 
-def lookup(P, n, kind, database=True, factored=False, verbose=False):
-    """The stored coarse invariant of P at n (kind 'padic' or 'topological'),
-    or None if there is no database or it does not have it. `database` is
-    True (find one), a file name, or a Database."""
-    if isinstance(database, Database):
-        db, path, mmax = database, database.path, None
-    else:
-        path = find_database() if database is True else os.fspath(database)
-        if path is None:
-            return None
-        try:
-            db, mmax = _get(path)
-        except Exception as err:
-            _warn(path, err)
-            return None
-    m, n = len(P), int(n)
-    if mmax is not None and m > mmax:
+def _check_flag(database):
+    """The zeta functions' ``database`` argument must be True or False."""
+    if database is not True and database is not False:
+        raise TypeError("database must be True or False; choose the database "
+                        "file with set_database")
+
+
+def _lookup(P, n, kind, factored=False, verbose=False):
+    """The stored coarse zeta function of P at n (kind 'local' or
+    'topological') in the database lookups use, or None if there is no
+    database or it does not have it."""
+    path = _find_database()
+    if path is None:
         return None
-    from ._posets import _cover_arcs
-    from .trees import _canonical_arcs
+    try:
+        db, mmax = _get(path)
+    except Exception as err:
+        _warn(path, err)
+        return None
+    m, n = len(P), int(n)
+    if m > mmax:
+        return None
     arcs = json.dumps([[int(a), int(b)] for a, b in _canonical_arcs(_cover_arcs(P), m)])
     try:
         row = db.conn.execute(
             "SELECT p.idx, i.fn_id FROM posets p JOIN invariants i USING (poset_id) "
             "WHERE p.m = ? AND p.arcs = ? AND i.n = ? AND i.kind = ?",
-            (m, arcs, n, KINDS[kind])).fetchone()
+            (m, arcs, n, _kind(kind))).fetchone()
         if row is None:
             return None
         Z = db.function(row[1], form="factored" if factored else "sage")
@@ -515,5 +613,5 @@ def lookup(P, n, kind, database=True, factored=False, verbose=False):
         _warn(path, err)
         return None
     if verbose:
-        print("P_{%d,%d} at n = %d (%s): read from %s" % (m, row[0], n, KIND_NAMES[KINDS[kind]], path))
+        print("P_{%d,%d} at n = %d (%s): read from %s" % (m, row[0], n, kind, path))
     return Z

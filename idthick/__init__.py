@@ -13,7 +13,7 @@ from .P_partitions import bounded_P_partitions, clear_cache
 from .trees import (tree_poset, tree_index, tree_posets, is_delta_chain,
                     star_poset, binary_tree_poset, kary_tree_poset)
 from .parallel import compute_many
-from .database import Database, set_database, database_info
+from .database import Database, set_database, database_info, download_database
 from ._reconstruct import ReconstructionError
 
 __version__ = "0.1.0"

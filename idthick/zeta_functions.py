@@ -285,9 +285,9 @@ def local_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=None
     %s
     - ``database`` -- True (default): if an IdThick database is found (see
       ``set_database``) and stores this coarse function, read it from there
-      instead of computing it. False: always compute. A file name: use that
-      database. Lookups happen only with ``engine='auto'`` and ``fine=False``;
-      naming an engine always computes.
+      instead of computing it. False: always compute. Lookups happen only
+      with ``engine='auto'`` and ``fine=False``; naming an engine always
+      computes.
     OUTPUT: an element of the fraction field of Q[q, t] (coarse) or of
     Q[q, t_x : x in P] (fine, one variable t_x for each element x of P).
 
@@ -298,8 +298,9 @@ def local_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=None
         sage: Z.parent()
         Fraction Field of Multivariate Polynomial Ring in q, t over Rational Field
     """
+    _database._check_flag(database)
     if database and not fine and engine == "auto":
-        Z = _database.lookup(P, n, "padic", database, factored, verbose)
+        Z = _database._lookup(P, n, "local", factored, verbose)
         if Z is not None:
             return Z
     sub = "fine-gr-submod" if fine else "gr-submod"
@@ -318,9 +319,9 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
     %s
     - ``database`` -- True (default): if an IdThick database is found (see
       ``set_database``) and stores this coarse function, read it from there
-      instead of computing it. False: always compute. A file name: use that
-      database. Lookups happen only with ``engine='auto'`` and ``fine=False``;
-      naming an engine always computes.
+      instead of computing it. False: always compute. Lookups happen only
+      with ``engine='auto'`` and ``fine=False``; naming an engine always
+      computes.
     OUTPUT: an element of the fraction field of Z[s] (coarse) or of
     Q[s_x : x in P] (fine).
 
@@ -331,8 +332,9 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
         sage: Z.parent()
         Fraction Field of Univariate Polynomial Ring in s over Integer Ring
     """
+    _database._check_flag(database)
     if database and not fine and engine == "auto":
-        Z = _database.lookup(P, n, "topological", database, factored, verbose)
+        Z = _database._lookup(P, n, "topological", factored, verbose)
         if Z is not None:
             return Z
     sub = "fine-gr-submod" if fine else "gr-submod"
