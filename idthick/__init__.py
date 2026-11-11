@@ -8,7 +8,7 @@ public is available from the top level.
 """
 
 from .zeta_functions import (local_zeta_function, topological_zeta_function,
-                             P_Igusa, reduced_zeta_function)
+                             forest_P_Igusa, reduced_zeta_function)
 from .P_partitions import bounded_P_partitions, clear_cache
 from .trees import (tree_poset, tree_index, tree_posets, is_delta_chain,
                     star_poset, binary_tree_poset, kary_tree_poset)

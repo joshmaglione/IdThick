@@ -46,7 +46,7 @@ def compute_many(jobs, function=None, ncpus=None, big=4000, verbose=False, **kwd
 
     - ``jobs`` -- iterable of (P, n) or (key, P, n); key defaults to None
     - ``function`` -- local_zeta_function (the default),
-      topological_zeta_function, P_Igusa or reduced_zeta_function
+      topological_zeta_function, forest_P_Igusa or reduced_zeta_function
     - ``ncpus`` -- processes and threads to use (default: all cores)
     - ``big`` -- jobs with at least this many lattice points run afterwards,
       one at a time with ``ncpus`` threads; smaller ones share the cores as

@@ -5,11 +5,11 @@ P-partitions of P with values in {0, ..., n} (a transfer-matrix sum over
 comparable pairs of L, or over covers for the topological one), with weights
 that are products of Gaussian binomials. They differ in the substitution
 applied to the variables; ``fine=True`` keeps one variable per element of P
-(or per lattice point, for P_Igusa) where the coarse version has one.
+(or per lattice point, for forest_P_Igusa) where the coarse version has one.
 
     local_zeta_function        coarse: Q(q, t)         fine: Q(q, t_x : x in P)
     topological_zeta_function  coarse: Q(s)            fine: Q(s_x : x in P)
-    P_Igusa                    coarse: Q(Y, T)         fine: Q(Y, T_v : v in L)
+    forest_P_Igusa             coarse: Q(Y, T)         fine: Q(Y, T_v : v in L)
     reduced_zeta_function      coarse: Q(t)            fine: Q(t_x : x in P)
 
 Two engines evaluate the recursion:
@@ -50,7 +50,7 @@ from .trees import is_delta_chain
 
 __all__ = ["local_zeta_function",
            "topological_zeta_function",
-           "P_Igusa",
+           "forest_P_Igusa",
            "reduced_zeta_function"]
 
 # Substitutions the modular engine handles: variables, Y = X^ysign, the
@@ -340,8 +340,8 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
                         seed=seed, factored=factored)
 
 
-def P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
-            factored=False, verbose=False):
+def forest_P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
+                   factored=False, verbose=False):
     """The P-Igusa function of the poset P at n.
 
     The coarse version is in Y and T. The fine version has a variable T_v for
@@ -358,8 +358,8 @@ def P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
 
     EXAMPLES::
 
-        sage: from IdThick import P_Igusa, tree_poset
-        sage: Z = P_Igusa(tree_poset(3, 0), 2)
+        sage: from idthick import forest_P_Igusa, tree_poset
+        sage: Z = forest_P_Igusa(tree_poset(3, 0), 2)
         sage: Z.parent()
         Fraction Field of Multivariate Polynomial Ring in Y, T over Rational Field
     """
@@ -392,6 +392,7 @@ def reduced_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=No
                   seed=seed, factored=factored)
 
 
-for _f in (local_zeta_function, topological_zeta_function, P_Igusa, reduced_zeta_function):
+for _f in (local_zeta_function, topological_zeta_function, forest_P_Igusa,
+           reduced_zeta_function):
     _f.__doc__ = _f.__doc__ % _COMMON_ARGS
 del _f
