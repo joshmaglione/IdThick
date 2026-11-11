@@ -12,7 +12,7 @@ applied to the variables; ``fine=True`` keeps one variable per element of P
     P_Igusa                    coarse: Q(Y, T)         fine: Q(Y, T_v : v in L)
     reduced_zeta_function      coarse: Q(t)            fine: Q(t_x : x in P)
 
-Three engines evaluate the recursion:
+Two engines evaluate the recursion:
 
 'modular'  Run in C on numbers modulo primes p < 2^31 -- no polynomials, no
            expression swell, SIMD over batches of points, pthreads over
@@ -22,15 +22,12 @@ Three engines evaluate the recursion:
            modulo a prime that played no part in computing it.
 'flint'    Exact rational functions over FLINT (python-flint's fmpz_mpoly),
            denominators kept as products of known irreducible factors, so
-           no polynomial gcds. Every version. Needs python-flint
-           (``sage -pip install python-flint``).
-'sage'     The same exact recursion in Sage's fraction field; the fallback
-           when python-flint is missing.
+           no polynomial gcds. Every version.
 
 ``engine='auto'`` (the default) picks 'modular' when it applies and the
-lattice is not tiny, otherwise 'flint' if available, else 'sage'.
+lattice is not tiny, otherwise 'flint'.
 
-Every engine returns the same canonical pair N/D: integer coefficients, no
+Both engines return the same canonical pair N/D: integer coefficients, no
 common integer factor, denominator with positive leading coefficient.
 
 ``threads`` (default: all cores, or IDTHICK_THREADS) is the number of
@@ -45,7 +42,7 @@ import time
 
 import numpy as np
 from sage.all import (Factorization, PolynomialRing, QQ, ZZ, binomial,
-                      cyclotomic_polynomial, q_binomial)
+                      cyclotomic_polynomial)
 from sage.rings.fraction_field_element import FractionFieldElement_1poly_field
 
 from . import _reconstruct
@@ -70,16 +67,8 @@ _PADIC_SUBS = (None, "coarse", "fine-gr-submod", "gr-submod", "fine-reduced", "r
 _TOP_SUBS = ("gr-submod", "fine-gr-submod")
 
 # Below this much work (pairs for p-adic, points for topological) the exact
-# engines win: reconstruction has a fixed cost of a few dozen kernel calls.
+# engine wins: reconstruction has a fixed cost of a few dozen kernel calls.
 AUTO_MODULAR_MIN = {"padic": 300, "top": 100}
-
-
-def _have_flint():
-    try:
-        import flint  # noqa: F401
-        return True
-    except ImportError:
-        return False
 
 
 # ------------------------------------------------------------------ rings
@@ -240,48 +229,6 @@ def _canonical(Z):
 
 
 # --------------------------------------------------------------- exact
-class _SageArith(object):
-    """Exact arithmetic in Sage's fraction field."""
-
-    def __init__(self, R):
-        self.R = R
-        self.nv = R.ngens()
-        self.F = R.fraction_field()
-        self.one, self.zero = self.F(1), self.F(0)
-
-    def const(self, c):
-        return self.F(c)
-
-    def mono(self, exps):
-        g = self.R.gens()
-        r = self.R(1)
-        for x, e in zip(g, exps):
-            if e:
-                r *= x ** e
-        return r
-
-    def poly(self, p):
-        return self.F(p)
-
-    def frac(self, num, den):
-        return self.F(num) / self.F(den)
-
-    def add(self, a, b):
-        return a + b
-
-    def mul(self, a, b):
-        return a * b
-
-    def gauss(self, a, b, var):
-        return self.F(q_binomial(a, b, self.R.gens()[var]))
-
-    def gen(self, i):
-        return self.R.gens()[i]
-
-    def result(self, x):
-        return x
-
-
 class _Frac(object):
     """N / (c * prod f^e) in lowest terms: N an integer polynomial, c > 0,
     F = {factor key: e > 0} over irreducible primitive factors f; v = N(pt)."""
@@ -526,10 +473,10 @@ def _beta_table(A, sigs, ysign, var):
     return out
 
 
-def _exact_padic(P, n, sub, backend, verbose, factored=False):
+def _exact_padic(P, n, sub, verbose, factored=False):
     m, arcs = len(P), _cover_arcs(P)
     R = _padic_ring(P, n, sub)
-    A = _FlintArith(R) if backend == "flint" else _SageArith(R)
+    A = _FlintArith(R)
     ctx = _lattice_context(m, arcs, n, 0)
     V, S, XI, code = ctx.points()
     row, pw, ps = ctx.pairs()
@@ -598,10 +545,10 @@ def _exact_padic(P, n, sub, backend, verbose, factored=False):
     return A.result_factored(out) if factored else A.result(out)
 
 
-def _exact_top(P, n, sub, backend, verbose, factored=False):
+def _exact_top(P, n, sub, verbose, factored=False):
     m, arcs = len(P), _cover_arcs(P)
     R = _top_ring(P, sub)
-    A = _FlintArith(R) if backend == "flint" else _SageArith(R)
+    A = _FlintArith(R)
     ctx = _lattice_context(m, arcs, n, 1)
     V, S, XI, code = ctx.points()
     row, pw, ps = ctx.pairs()
@@ -649,14 +596,12 @@ def _engine(engine, kind, sub, work):
     if engine == "auto":
         if modular_ok and work >= AUTO_MODULAR_MIN[kind]:
             return "modular"
-        return "flint" if _have_flint() else "sage"
+        return "flint"
     if engine == "modular" and not modular_ok:
         raise NotImplementedError("the modular engine does not handle sub=%r "
-                                  "(use engine='flint' or 'sage')" % (sub,))
-    if engine == "flint" and not _have_flint():
-        raise ImportError("engine='flint' needs python-flint: sage -pip install python-flint")
-    if engine not in ("modular", "flint", "sage"):
-        raise ValueError("engine must be 'auto', 'modular', 'flint' or 'sage'")
+                                  "(use engine='flint')" % (sub,))
+    if engine not in ("modular", "flint"):
+        raise ValueError("engine must be 'auto', 'modular' or 'flint'")
     return engine
 
 
@@ -674,11 +619,8 @@ def _padic(P, n, sub=None, verbose=False, engine="auto", threads=None,
     if verbose:
         print("|L| = %d, %d pairs, %d signatures; engine %s"
               % (ctx.npoints, ctx.npairs, ctx.nsig, eng))
-    if eng != "modular":
-        if factored and eng != "flint":
-            raise ValueError("factored=True needs the modular or flint engine")
-        Z = _exact_padic(P, n, sub, eng, verbose, factored)
-        return Z if eng == "flint" else _canonical(Z)    # flint: canonical already
+    if eng == "flint":
+        return _exact_padic(P, n, sub, verbose, factored)    # canonical already
     if ctx.minxi < 0:
         raise NotImplementedError("negative xi; use an exact engine")
     spec = _MODULAR_PADIC[sub]
@@ -704,11 +646,8 @@ def _topological(P, n, sub=None, verbose=False, engine="auto", threads=None,
     if verbose:
         print("|L| = %d, %d covers, %d signatures; engine %s"
               % (ctx.npoints, ctx.npairs, ctx.nsig, eng))
-    if eng != "modular":
-        if factored and eng != "flint":
-            raise ValueError("factored=True needs the modular or flint engine")
-        Z = _exact_top(P, n, sub, eng, verbose, factored)
-        return Z if eng == "flint" else _canonical(Z)
+    if eng == "flint":
+        return _exact_top(P, n, sub, verbose, factored)      # canonical already
     prob = _TopProblem(ctx)
     terms, factors, shape = _reconstruct.reconstruct(
         prob, random.Random(seed), threads, verbose)
@@ -720,14 +659,13 @@ def _topological(P, n, sub=None, verbose=False, engine="auto", threads=None,
 # --------------------------------------------------------------- public
 _COMMON_ARGS = """
     - ``fine`` -- if True, one variable per element of P instead of one in all
-    - ``engine`` -- 'auto' (default), 'modular', 'flint' or 'sage'; the
-      modular engine handles the coarse version only
+    - ``engine`` -- 'auto' (default), 'modular' or 'flint'; the modular
+      engine handles the coarse version only
     - ``threads`` -- C threads for the modular engine (default: all cores,
       or the environment variable IDTHICK_THREADS)
     - ``seed`` -- make the modular engine's random choices reproducible
     - ``factored`` -- return (numerator, Factorization of the denominator)
       instead of the quotient, without multiplying the denominator out
-      (modular and flint engines; the 'sage' engine does not support it)
     - ``verbose`` -- print the lattice size, the engine and progress
 """
 
@@ -804,7 +742,7 @@ def P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
 
     The coarse version is in Y and T. The fine version has a variable T_v for
     each point v of the lattice L of P-partitions (named after the entries of
-    v), and so is computed only by the exact engines.
+    v), and so is computed only by the 'flint' engine.
 
     INPUT:
 

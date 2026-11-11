@@ -1,12 +1,13 @@
 """Build, load and wrap the C kernel (_kernel.c).
 
 The shared library is compiled on first use with the system C compiler and
-cached under a name that includes a hash of the source, the platform and the
-machine, so a new version or another computer triggers a rebuild and never
-loads a stale or foreign binary. The cache is the package's ``_build`` folder
-if it can be written to, otherwise ``~/.cache/IdThick`` (or
-``$XDG_CACHE_HOME/IdThick``). Set ``CC`` to choose the compiler and
-``IDTHICK_BUILD_DIR`` to put the build somewhere else.
+cached under a name that includes a hash of the source, the platform, the
+architecture and the CPU (it is compiled with -march=native), so a new
+version or a different kind of CPU triggers a rebuild and never loads a stale
+or foreign binary, even when several machines share the cache folder. The
+cache is ``$XDG_CACHE_HOME/IdThick`` if that variable is set, otherwise
+``~/.cache/IdThick``; set ``IDTHICK_BUILD_DIR`` to put the build somewhere
+else, and ``CC`` to choose the compiler.
 
 ctypes releases the GIL for the duration of every call, and the evaluation
 routine runs its own pthreads, so nothing here is limited by the GIL.
@@ -30,9 +31,6 @@ def _build_dir():
     env = os.environ.get("IDTHICK_BUILD_DIR")
     if env:
         return env
-    local = os.path.join(_HERE, "_build")
-    if os.access(local if os.path.isdir(local) else _HERE, os.W_OK):
-        return local
     cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
     return os.path.join(cache, "IdThick")
 
@@ -64,17 +62,45 @@ def default_threads():
     return os.cpu_count() or 1
 
 
+# What /proc/cpuinfo says about the CPU model and its instruction sets (x86:
+# vendor_id, model name, flags; ARM: Features, CPU implementer/part/...).
+_CPUINFO_KEYS = ("vendor_id", "model name", "flags", "Features", "CPU implementer",
+                 "CPU architecture", "CPU variant", "CPU part")
+
+
+def _cpu_id():
+    """A short fingerprint of this machine's CPU model and features."""
+    info = ""
+    try:
+        if sys.platform.startswith("linux"):
+            with open("/proc/cpuinfo") as f:
+                for line in f:
+                    if not line.strip():
+                        if info:              # the first processor is enough
+                            break
+                        continue
+                    if line.split(":", 1)[0].strip() in _CPUINFO_KEYS:
+                        info += line
+        elif sys.platform == "darwin":
+            info = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                                  capture_output=True, text=True).stdout
+    except OSError:
+        pass
+    info = info.strip() or platform.processor()
+    return hashlib.sha1(info.encode()).hexdigest()[:8]
+
+
 def library_path():
     with open(_SRC, "rb") as f:
         digest = hashlib.sha1(f.read()).hexdigest()[:12]
-    tag = "%s-%s" % (sys.platform, platform.machine())
+    tag = "%s-%s-%s" % (sys.platform, platform.machine(), _cpu_id())
     return os.path.join(_BUILD_DIR, "libidthick-%s-%s.so" % (tag, digest))
 
 
-def build(force=False, verbose=False):
+def build():
     """Compile the kernel if needed and return the path of the library."""
     path = library_path()
-    if os.path.exists(path) and not force:
+    if os.path.exists(path):
         return path
     os.makedirs(_BUILD_DIR, exist_ok=True)
     cc = os.environ.get("CC") or "cc"
@@ -86,8 +112,6 @@ def build(force=False, verbose=False):
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode == 0:
             os.replace(tmp, path)          # atomic: parallel builds cannot collide
-            if verbose:
-                print("IdThick: built kernel with", " ".join(cmd[:len(flags) + 1]))
             return path
         errors.append("%s\n%s" % (" ".join(cmd), r.stderr.strip()))
         try:
@@ -123,7 +147,7 @@ def lib():
     L.ifk_ctx_sigs.argtypes = [P, vp, vp]
     L.ifk_eval.restype = ctypes.c_int
     L.ifk_eval.argtypes = [P, u32, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
-                           i64, vp, vp, vp, vp, ctypes.c_int, ctypes.c_int]
+                           i64, vp, vp, vp, vp, ctypes.c_int]
     L.ifk_vander_inv.restype = ctypes.c_int
     L.ifk_vander_inv.argtypes = [u32, i64, vp, vp]
     L.ifk_interp.restype = ctypes.c_int
@@ -169,10 +193,9 @@ class Context(object):
                                 _ptr(ft), _ptr(fi), _ptr(fj), ctypes.byref(err))
         if not self._h:
             raise RuntimeError("IdThick kernel: " + _ERRORS.get(err.value, "error %d" % err.value))
-        info = np.zeros(12, dtype=np.int64)
+        info = np.zeros(4, dtype=np.int64)
         L.ifk_ctx_info(self._h, _ptr(info))
-        self.npoints, self.npairs, self.nsig, self.minxi = (
-            int(info[i]) for i in (0, 1, 2, 4))
+        self.npoints, self.npairs, self.nsig, self.minxi = (int(x) for x in info)
         self._cache = {}
 
     def nbytes(self):
@@ -252,7 +275,7 @@ class Context(object):
 
     # ------------------------------------------------------------ evaluation
     def evaluate(self, p, xs, ts=None, ysign=-1, amode=1, bmode=1, c_out=None,
-                 threads=None, Kc=0):
+                 threads=None):
         """Values mod p at the points (xs[k], ts[k]) (p-adic) or s = xs[k]
         (topological). Returns (values, bad) as numpy arrays; bad marks the
         points where a denominator vanished."""
@@ -268,7 +291,7 @@ class Context(object):
         if threads is None:
             threads = default_threads()
         e = lib().ifk_eval(self._h, int(p), int(ysign), int(amode), int(bmode), int(c_out),
-                           K, _ptr(xs), _ptr(ts), _ptr(out), _ptr(bad), int(threads), int(Kc))
+                           K, _ptr(xs), _ptr(ts), _ptr(out), _ptr(bad), int(threads))
         if e:
             raise RuntimeError("IdThick kernel: " + _ERRORS.get(e, "error %d" % e))
         return out, bad.astype(bool)

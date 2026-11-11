@@ -161,6 +161,7 @@ def _keys_digest(keys):
 
 @lru_cache(maxsize=None)
 def _all_keys(m):
+    """Sorted tuple of canonical arc tuples, one per tree poset on m elements."""
     found = set()
     for edges in _trees_for_m(m):
         found.update(_orientations(edges, m))
@@ -174,15 +175,10 @@ def _all_keys(m):
     return keys
 
 
-def _tree_poset_keys(m):
-    """Sorted list of canonical arc tuples, one per tree poset on m elements."""
-    return list(_all_keys(int(m)))
-
-
 # ------------------------------------------------------------ public API
 def tree_posets(m):
     """Every tree poset on m elements, in label order: entry idx is P_{m,idx}."""
-    return [_poset_from_arcs(k, m) for k in _tree_poset_keys(m)]
+    return [_poset_from_arcs(k, m) for k in _all_keys(int(m))]
 
 
 def tree_poset(m, index):
@@ -198,7 +194,7 @@ def tree_poset(m, index):
         sage: len(tree_posets(4))
         8
     """
-    keys = _tree_poset_keys(m)
+    keys = _all_keys(int(m))
     if not 0 <= index < len(keys):
         raise IndexError("there are %d tree posets on %d elements; index %r is out of range"
                          % (len(keys), m, index))
@@ -210,18 +206,13 @@ def _form_index(m):
     return {_oriented_tree_form(k, m): i for i, k in enumerate(_all_keys(m))}
 
 
-def tree_index(P, m=None):
-    """idx such that tree_poset(m, idx) is isomorphic to P (a tree poset, or
-    an arc tuple on 0..m-1 with m given)."""
-    if m is None:
-        elts = list(P)
-        pos = {x: i for i, x in enumerate(elts)}
-        arcs = [(pos[x], pos[y]) for x, y in P.cover_relations()]
-        m = len(elts)
-    else:
-        arcs = P
+def tree_index(P):
+    """idx such that tree_poset(m, idx) is isomorphic to the tree poset P on
+    m elements."""
+    from .poset_families import _cover_arcs     # poset_families imports this module
+    m = len(P)
     try:
-        return _form_index(int(m))[_oriented_tree_form(arcs, m)]
+        return _form_index(m)[_oriented_tree_form(_cover_arcs(P), m)]
     except KeyError:
         raise ValueError("not a tree poset: its Hasse diagram is not a tree") from None
 
@@ -248,9 +239,8 @@ def is_delta_chain(P, m=None):
     functional equation gives only when this returns True.
     """
     if m is None:
-        pos = {x: i for i, x in enumerate(P._elements)}
-        arcs = [(pos[x], pos[y]) for x, y in P.cover_relations()]
-        m = len(pos)
+        from .poset_families import _cover_arcs     # poset_families imports this module
+        arcs, m = _cover_arcs(P), len(P)
     else:
         arcs = P
     above = [[] for _ in range(m)]

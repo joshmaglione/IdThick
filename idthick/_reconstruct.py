@@ -68,8 +68,9 @@ def _is_prime(n):
     return True
 
 
-def _primes(count, below=1 << 31):
-    out, c = [], below - 1
+def _primes(count):
+    """The `count` largest primes below 2^31."""
+    out, c = [], (1 << 31) - 1
     while len(out) < count:
         if _is_prime(c):
             out.append(c)
@@ -216,13 +217,6 @@ class Factor(object):
         if self.kind == "monoX":
             return [0, 1]
         return None
-
-    def value(self, p, x, t):
-        if self.kind == "cyclo":
-            return _polyval([c % p for c in cyclotomic(self.d)], pow(x, self.a, p) * pow(t, self.b, p) % p, p)
-        if self.kind == "lin":
-            return (self.b * t - self.a) % p
-        return x % p if self.kind == "monoX" else t % p
 
 
 def cyclo_candidates(pairs):
@@ -487,8 +481,9 @@ def _ratrecon(u, M, Nb, Db):
     return (r1, s1) if s1 > 0 else (-r1, -s1)
 
 
-def _check(problem, terms, factors, shape, rng, threads, npts=3, prime_index=0):
+def _check(problem, terms, factors, shape, rng, threads, prime_index=0):
     """Does N/D agree with the kernel at random points mod a check prime?"""
+    npts = 3                                # points that must agree
     p = CHECK_PRIMES[prime_index % len(CHECK_PRIMES)]
     rows, cols = shape
     ok = 0
@@ -503,9 +498,7 @@ def _check(problem, terms, factors, shape, rng, threads, npts=3, prime_index=0):
                                      np.array([t], dtype=np.uint32), threads)
         if bad[0]:
             continue
-        dv = 1
-        for f, e in factors:
-            dv = dv * pow(f.value(p, x, t), e, p) % p
+        dv = int(_D_values(p, factors, [x], [t])[0])
         if dv == 0:
             continue
         xp = [1] * rows
@@ -549,7 +542,6 @@ def _check(problem, terms, factors, shape, rng, threads, npts=3, prime_index=0):
 # plain rectangle with no symmetry. The final check against an unused prime
 # is unchanged.
 
-STATS = {}                  # diagnostics of the last reconstruction (layout, fallback)
 SHEAR_MIN_GRID = 20000      # plain grids at least this large try other coordinates
 SYMMETRY_MIN_GRID = 500     # grids at least this large test for the symmetry
 USE_SHEAR = True
@@ -561,8 +553,9 @@ class Layout(object):
     M a polynomial of bidegree (R, S); sym = +1/-1 if M(1/r, 1/s) = sym r^-R
     s^-S M(r, s), else None."""
 
-    def __init__(self, mode, k, i0, j0, R, S, sym=None):
-        self.mode, self.k, self.i0, self.j0, self.R, self.S, self.sym = mode, k, i0, j0, R, S, sym
+    def __init__(self, mode, k, i0, j0, R, S):
+        self.mode, self.k, self.i0, self.j0, self.R, self.S = mode, k, i0, j0, R, S
+        self.sym = None
         if mode == "id":
             self.X, self.T = (1, 0), (0, 1)
         elif mode == "t":
@@ -717,10 +710,8 @@ def _choose_layout(problem, p, rng, threads, factors, nX, nT, vX, vT, log):
         # holds; the test only reads off its sign (and confirms the rectangle)
         best.sym = _symmetry(problem, p, rng, threads, factors, best)
         if best.sym is None:
-            STATS["symmetry_not_found"] = True
             log("  delta-chain poset, but no symmetry found in this rectangle; not using it")
     log("numerator grid: %r (plain would be %d x %d)" % (best, nX + 1, nT + 1))
-    STATS["layout"] = repr(best)
     return best
 
 
@@ -881,17 +872,16 @@ def _numerator_mod_p(problem, p, L, factors, rng, threads, nX, nT):
     return res
 
 
-def reconstruct(problem, rng=None, threads=None, verbose=False, max_primes=None, probes=2):
+def reconstruct(problem, rng=None, threads=None, verbose=False):
     """Returns (terms, factors, shape): N = sum terms[i*cols + j] X^i T^j with
     shape = (rows, cols); D = prod f^e over factors (Factor, e). Z = N / D."""
     rng = rng or random.Random()
     threads = threads or K.default_threads()
-    max_primes = min(max_primes or len(PRIMES), len(PRIMES))
     log = print if verbose else (lambda *a: None)
     cands = problem.candidates
     for restart in range(4):
         infos = []
-        for k in range(probes):
+        for k in range(2):                  # two independent probes
             p = PRIMES[(k + 3 * restart) % len(PRIMES)]
             log("probe %d (p = %d)" % (k + 1, p))
             info = _probe(problem, p, rng, threads, log, hint=infos[0] if infos else None)
@@ -921,7 +911,6 @@ def reconstruct(problem, rng=None, threads=None, verbose=False, max_primes=None,
         log("denominator: %s" % " ".join("%r^%d" % (f, e) for f, e in factors))
         log("numerator bidegree (%d, %d)" % (nX, nT))
         plain = Layout("id", 0, 0, 0, nX, nT)
-        STATS.update(layout=repr(plain), fallback=False, restart=restart, symmetry_not_found=False)
         if restart:
             L = plain
         else:
@@ -929,13 +918,12 @@ def reconstruct(problem, rng=None, threads=None, verbose=False, max_primes=None,
         crt = _CRT()
         prev = None
         k = 0
-        for k in range(max_primes):
+        for k in range(len(PRIMES)):
             p = PRIMES[k]
             res = _numerator_mod_p(problem, p, L, factors, rng, threads, nX, nT)
             if res is None and L is not plain:
                 log("  prime %d: %r failed its check; using the plain grid" % (k + 1, L))
                 L, crt, prev = plain, _CRT(), None
-                STATS["fallback"] = True
                 res = _numerator_mod_p(problem, p, L, factors, rng, threads, nX, nT)
             if res is None:
                 log("  prime %d: the plain grid fails its check; re-probing" % (k + 1))
@@ -968,5 +956,5 @@ def reconstruct(problem, rng=None, threads=None, verbose=False, max_primes=None,
             # would be needed, and starting again would not help
             raise ReconstructionError(
                 "no verified lift after %d primes (%d bits); the coefficients are "
-                "larger than that" % (max_primes, crt.mod.bit_length()))
+                "larger than that" % (len(PRIMES), crt.mod.bit_length()))
     raise ReconstructionError("reconstruction did not converge")

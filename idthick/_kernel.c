@@ -559,13 +559,11 @@ void *ifk_ctx_new(int m, int n, int mode, int narcs, const int *arcs,
     return C;
 }
 
-/* info: NL, R, nsig, maxxi, minxi, maxsum, dense? */
+/* info: NL (points), R (pairs or covers), nsig, minxi */
 void ifk_ctx_info(void *vp, i64 *info)
 {
     ctx_t *C = vp;
-    info[0] = C->NL; info[1] = C->R; info[2] = C->nsig; info[3] = C->maxxi;
-    info[4] = C->minxi; info[5] = C->maxsum; info[6] = C->dense != NULL;
-    info[7] = C->ng; info[8] = C->nw; info[9] = C->maxlayer;
+    info[0] = C->NL; info[1] = C->R; info[2] = C->nsig; info[3] = C->minxi;
 }
 
 void ifk_ctx_points(void *vp, i32 *V, i32 *S, i32 *XI, u64 *code)
@@ -935,7 +933,7 @@ static void *worker(void *arg)
  */
 int ifk_eval(void *vp, u32 p, int ysign, int amode, int bmode, int c_out,
              i64 K, const u32 *xs, const u32 *ts, u32 *out, u8 *bad,
-             int nthreads, int Kc)
+             int nthreads)
 {
     ctx_t *C = vp;
     if (p < 3 || !(p & 1) || p >= (1u << 31) || K < 0 || C->mode == 2) return IFK_EARG;
@@ -952,7 +950,8 @@ int ifk_eval(void *vp, u32 p, int ysign, int amode, int bmode, int c_out,
     }
     J.K = K; J.xs = xs; J.ts = ts; J.out = out; J.bad = bad;
     if (nthreads < 1) nthreads = 1;
-    if (Kc <= 0) {
+    int Kc;                                 /* lanes: points per batch */
+    {
         /* 128 lanes measured best with several threads: wider batches make
          * the h table outgrow the caches and the loop memory-bound. */
         i64 budget = (i64)32 << 20;
