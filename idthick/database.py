@@ -9,8 +9,8 @@ computed with:
     invariants  (poset_id, n, kind, fn_id, ...)     one row per computed invariant
     rows                                             a view joining everything
 
-kind: 0 = local (in q and t; 'padic' inside the file), 1 = topological (in
-s). The ``kind`` arguments below are 'local' and 'topological'.
+kind: 0 = local (in q and t), 1 = topological (in s); the ``kind`` arguments
+below are 'local' and 'topological', as in the rows view.
 
 A function Z = N / D is stored in canonical form (integer coefficients, no
 common integer factor, denominator with positive leading coefficient). The
@@ -45,7 +45,7 @@ found, in this order, from
 1. ``set_database(path)`` (``set_database(False)`` turns lookups off);
 2. the environment variable IDTHICK_DB;
 3. ``IdThick-full.db``, then ``IdThick-lite.db``, in the data folder
-   ``$DOT_SAGE/IdThick`` (usually ``~/.sage/IdThick``), which is where
+   ``$DOT_SAGE/idthick`` (usually ``~/.sage/idthick``), which is where
    ``download_database`` saves them.
 
 ``Database()`` with no path opens the same file (or, if lookups are turned
@@ -78,10 +78,9 @@ from ._posets import _cover_arcs, _poset_from_arcs
 from ._reconstruct import cyclotomic
 from .trees import _TREE_POSET_COUNTS, _canonical_arcs
 
-_SCHEMA_VERSION = 1
+_SCHEMA_VERSION = 2
 _KINDS = {"local": 0, "topological": 1}          # kind argument -> stored kind
-_KIND_NAMES = {0: "local", 1: "topological"}     # stored kind -> kind argument
-_VIEW_KINDS = {0: "padic", 1: "topological"}     # stored kind -> its name in the rows view
+_KIND_NAMES = {0: "local", 1: "topological"}     # stored kind -> kind argument (and rows view)
 
 __all__ = ["Database", "set_database", "database_info", "download_database"]
 
@@ -92,13 +91,6 @@ def _kind(kind):
         return _KINDS[kind]
     except (KeyError, TypeError):
         raise ValueError("kind must be 'local' or 'topological'") from None
-
-
-def _user_row(row):
-    """A row of the rows view, with its kind named as the kind argument."""
-    if row.get("kind") == "padic":
-        row["kind"] = "local"
-    return row
 
 
 # ------------------------------------------------------------------ codecs
@@ -232,7 +224,7 @@ class Database(object):
     ``path`` is the database file. By default it is the one the zeta
     functions read from: the file given to ``set_database``, else the
     environment variable IDTHICK_DB, else IdThick-full.db or IdThick-lite.db
-    in the data folder ($DOT_SAGE/IdThick, usually ~/.sage/IdThick), which is
+    in the data folder ($DOT_SAGE/idthick, usually ~/.sage/idthick), which is
     where ``download_database`` puts them. The file is opened read-only and is
     never changed.
     """
@@ -252,8 +244,11 @@ class Database(object):
             version = self.conn.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
         except sqlite3.Error:
             version = None
-        if version is None or int(version[0]) != _SCHEMA_VERSION:
-            raise ValueError("%s is not an IdThick database (schema version %d)" % (path, _SCHEMA_VERSION))
+        if version is None:
+            raise ValueError("%s is not an IdThick database" % path)
+        if int(version[0]) != _SCHEMA_VERSION:
+            raise ValueError("%s is an IdThick database in format version %s; this version "
+                             "of IdThick reads format version %d" % (path, version[0], _SCHEMA_VERSION))
 
     def close(self):
         self.conn.close()
@@ -328,11 +323,11 @@ class Database(object):
         fingerprint, functional equation, time, threads, machine, code."""
         cur = self.conn.execute(
             "SELECT * FROM rows WHERE m = ? AND idx = ? AND n = ? AND kind = ?",
-            (m, idx, n, _VIEW_KINDS[_kind(kind)]))
+            (m, idx, n, _KIND_NAMES[_kind(kind)]))
         row = cur.fetchone()
         if row is None:
             raise KeyError("not in the database")
-        return _user_row(dict(zip([d[0] for d in cur.description], row)))
+        return dict(zip([d[0] for d in cur.description], row))
 
     def same_function(self, m, idx, n, kind="local"):
         """The other (m, idx, n) with exactly the same rational function."""
@@ -345,14 +340,14 @@ class Database(object):
         """Iterate over stored invariants as dicts (m, idx, n, kind, fn_id, ...);
         get the function itself with db.function(row['fn_id'])."""
         q, args = "SELECT * FROM rows WHERE 1", []
-        for col, val in (("kind", _VIEW_KINDS[_kind(kind)] if kind is not None else None), ("m", m), ("n", n)):
+        for col, val in (("kind", _KIND_NAMES[_kind(kind)] if kind is not None else None), ("m", m), ("n", n)):
             if val is not None:
                 q += " AND %s = ?" % col
                 args.append(val)
         cur = self.conn.execute(q + " ORDER BY kind, m, n, idx", args)
         cols = [d[0] for d in cur.description]
         for row in cur:
-            yield _user_row(dict(zip(cols, row)))
+            yield dict(zip(cols, row))
 
     def coverage(self):
         """{(kind, m, n): (rows stored, tree posets on m elements)}. A lite
@@ -433,14 +428,14 @@ _open = {}              # (path, pid) -> (Database, largest m)
 
 def _data_folder():
     """The folder searched for IdThick-full.db and IdThick-lite.db:
-    $DOT_SAGE/IdThick, usually ~/.sage/IdThick."""
+    $DOT_SAGE/idthick, usually ~/.sage/idthick."""
     dot = os.environ.get("DOT_SAGE")
     if not dot:
         try:
             from sage.env import DOT_SAGE as dot
         except ImportError:
             dot = os.path.join(os.path.expanduser("~"), ".sage")
-    return os.path.join(dot, "IdThick")
+    return os.path.join(dot, "idthick")
 
 
 def set_database(path=None):
@@ -515,8 +510,8 @@ def download_database(which="lite", folder=None):
     """Download the 'lite' or 'full' IdThick database from Zenodo and return
     the path of the file.
 
-    It is saved in ``folder``, by default the data folder ($DOT_SAGE/IdThick,
-    usually ~/.sage/IdThick), where the zeta functions and ``Database()`` find
+    It is saved in ``folder``, by default the data folder ($DOT_SAGE/idthick,
+    usually ~/.sage/idthick), where the zeta functions and ``Database()`` find
     it; saved anywhere else, point to it with ``set_database`` or IDTHICK_DB.
     The download is checked against the checksum Zenodo lists for the file,
     and the file appears only once it is complete. A file that is already

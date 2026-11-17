@@ -5,8 +5,8 @@ cached under a name that includes a hash of the source, the platform, the
 architecture and the CPU (it is compiled with -march=native), so a new
 version or a different kind of CPU triggers a rebuild and never loads a stale
 or foreign binary, even when several machines share the cache folder. The
-cache is ``$XDG_CACHE_HOME/IdThick`` if that variable is set, otherwise
-``~/.cache/IdThick``; set ``IDTHICK_BUILD_DIR`` to put the build somewhere
+cache is ``$XDG_CACHE_HOME/idthick`` if that variable is set, otherwise
+``~/.cache/idthick``; set ``IDTHICK_BUILD_DIR`` to put the build somewhere
 else, and ``CC`` to choose the compiler.
 
 ctypes releases the GIL for the duration of every call, and the evaluation
@@ -32,7 +32,7 @@ def _build_dir():
     if env:
         return env
     cache = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
-    return os.path.join(cache, "IdThick")
+    return os.path.join(cache, "idthick")
 
 
 _BUILD_DIR = _build_dir()
