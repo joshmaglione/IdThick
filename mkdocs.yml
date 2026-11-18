@@ -1,0 +1,29 @@
+site_name: IdThick
+site_description: Representation zeta functions of id-thick representations of forest quivers, for SageMath
+# TODO: confirm where the site and the repository will live
+site_url: https://joshmaglione.com/IdThick/
+repo_url: https://github.com/joshmaglione/IdThick
+edit_uri: ""
+
+theme:
+  name: mkdocs
+
+nav:
+  - Home: index.md
+  - Zeta functions: zeta-functions.md
+  - Posets: posets.md
+  - Database:
+      - Reference: database.md
+      - Exploring the data: database-tutorial.md
+      - File format: database-format.md
+  - Performance: performance.md
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
