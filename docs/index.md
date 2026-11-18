@@ -9,9 +9,9 @@ IdThick computes four rational functions of $(P, n)$:
 - the local zeta function,
 - the topological zeta function,
 - the forest P-Igusa function,
-- the reduced zeta function,
+- the reduced zeta function.
 
-each in a fine version and a coarse version; see the relevant documentation for definitions. Most of the work runs in a C kernel. The exact rational function is recovered from it with modular arithmetic, or computed directly over FLINT.
+Most of the work runs in a C kernel. The exact rational function is recovered from it with modular arithmetic, or computed directly over FLINT.
 
 Users can choose to download and install a database of precomputed zeta functions for every tree poset with at most 13 elements.
 
@@ -52,29 +52,8 @@ Two folders outside the package are left behind. Delete them by hand if you like
 sage: import idthick as it
 ```
 
-Everything public is available from the top level, for example `it.local_zeta_function`.
+We will use the alias `it` throughout.
 
-### Example
-
-```python
-sage: import idthick as it
-sage: P = it.tree_poset(2, 0)        # the chain 0 < 1
-sage: it.local_zeta_function(P, 1)
-1/(t^3 - t^2 - t + 1)
-sage: it.topological_zeta_function(P, 1)
-1/(2*s^2)
-sage: it.forest_P_Igusa(P, 1)
-1/(T^2 - 2*T + 1)
-```
-
-## What is in the documentation
-
-- [Zeta functions](zeta-functions.md): the four functions and their options.
-- [Posets](posets.md): the tree posets $P_{m,\mathrm{idx}}$, families of trees, and bounded P-partitions.
-- [Database](database.md): downloading and opening a database, and every method for reading it.
-- [Exploring the database](database-tutorial.md): looking through the data and testing a conjecture.
-- [Database file format](database-format.md): the tables, for your own SQL queries.
-- [Performance and configuration](performance.md): engines, threads, many computations at once, caches and environment variables.
 
 ## Citing
 
