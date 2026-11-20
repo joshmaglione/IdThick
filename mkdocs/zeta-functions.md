@@ -1,19 +1,8 @@
-# Zeta functions
+# Rational functions
 
-The four zeta functions all take a finite Sage poset `P` and a non-negative integer `n`, and return a rational function.
-
-| Function | Coarse version | Fine version |
-| --- | --- | --- |
-| `local_zeta_function` | $\mathbb{Q}(q, t)$ | $\mathbb{Q}(q, t_x : x \in P)$ |
-| `topological_zeta_function` | $\mathbb{Q}(s)$ | $\mathbb{Q}(s_x : x \in P)$ |
-| `forest_P_Igusa` | $\mathbb{Q}(Y, T)$ | $\mathbb{Q}(Y, T_v : v \in L)$ |
-| `reduced_zeta_function` | $\mathbb{Q}(t)$ | $\mathbb{Q}(t_x : x \in P)$ |
-
-Here $L$ is the set of bounded P-partitions of $P$ with values in $\{0, \dots, n\}$ (see [`bounded_P_partitions`](posets.md#bounded_p_partitions)). In the fine versions the variables are named after the elements of `P`, or for `forest_P_Igusa` after the entries of each $v \in L$.
+The four rational functions all take a graphical tree poset $P$ and a positive integer $n$, and return a rational function.
 
 Every result is returned in the same canonical form, whichever engine computed it: integer coefficients, no common integer factor, and a denominator with positive leading coefficient.
-
-<!-- TODO: definitions of the four functions, with references -->
 
 ## Options
 

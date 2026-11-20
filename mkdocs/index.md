@@ -19,7 +19,7 @@ Users can choose to download and install a database of precomputed zeta function
 
 IdThick needs SageMath and a C compiler (on macOS, the Xcode Command Line Tools). Install it into Sage's Python with
 
-```
+```bash
 sage -pip install idthick
 ```
 
@@ -31,13 +31,13 @@ The databases are downloaded separately; see [Database](database.md#getting-a-da
 
 ## Update
 
-```
+```bash
 sage -pip install --upgrade idthick
 ```
 
 ## Uninstall
 
-```
+```bash
 sage -pip uninstall idthick
 ```
 
@@ -49,14 +49,12 @@ Two folders outside the package are left behind. Delete them by hand if you like
 ## Importing
 
 ```python
-sage: import idthick as it
+import idthick as it
 ```
 
 We will use the alias `it` throughout.
 
 
 ## Citing
-
-<!-- TODO: the paper (BibTeX) and the Zenodo DOI of the databases -->
 
 If you use IdThick or its databases in your work, please cite the paper and the databases.
