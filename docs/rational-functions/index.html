@@ -106,15 +106,15 @@
             
             <li class="nav-item" data-level="1"><a href="#rational-functions" class="nav-link">Rational functions</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-level="2"><a href="#forest_p_igusa" class="nav-link">forest_P_Igusa</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-level="2"><a href="#local_zeta_function" class="nav-link">local_zeta_function</a>
               <ul class="nav flex-column">
               </ul>
             </li>
             <li class="nav-item" data-level="2"><a href="#topological_zeta_function" class="nav-link">topological_zeta_function</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-level="2"><a href="#forest_p_igusa" class="nav-link">forest_P_Igusa</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -130,7 +130,52 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="rational-functions">Rational functions<a class="headerlink" href="#rational-functions" title="Permanent link">&para;</a></h1>
-<p>The four rational functions all take a graphical tree poset <span class="arithmatex">$P$</span> and a positive integer <span class="arithmatex">$n$</span>, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.</p>
+<p>The four rational functions all take a finite graphical forest poset <span class="arithmatex">$P$</span>, that is, a poset whose Hasse diagram is a forest, and a positive integer <span class="arithmatex">$n$</span>, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.</p>
+<h2 id="forest_p_igusa">forest_P_Igusa<a class="headerlink" href="#forest_p_igusa" title="Permanent link">&para;</a></h2>
+<p>We assume that <span class="arithmatex">$P$</span> is a graphical forest poset. We write <span class="arithmatex">$L(P, n)$</span> for the set of (bounded) <span class="arithmatex">$P$</span>-partitions <span class="arithmatex">$P \to \{0,1, \dots, n\}$</span> which excludes the zero <span class="arithmatex">$P$</span>-partition (see <a href="../posets/#bounded_p_partitions"><code>bounded_P_partitions</code></a>). 
+The <strong>forest <span class="arithmatex">$P$</span>-Igusa function</strong> of degree <span class="arithmatex">$n$</span> is </p>
+<div class="arithmatex">\[
+    \mathrm{I}_{P, n}(Y, \bm{T}) = \sum_{C} \Phi_C(Y) \prod_{v\in C}\dfrac{T_v}{1 - T_v},
+\]</div>
+<p>where <span class="arithmatex">$C$</span> is a chain of <span class="arithmatex">$L(P, n)$</span> and <span class="arithmatex">$\Phi_C(Y)$</span> is a product of <span class="arithmatex">$Y$</span>-binomial coefficients that count the number of points of a quiver Grassmannian upon <span class="arithmatex">$Y=q$</span>.</p>
+<p>The <code>forest_P_Igusa</code> returns <span class="arithmatex">$\mathrm{I}_{P, n}\left(Y, \bm{T}\right)$</span>, given arguments </p>
+<ul>
+<li><code>P</code>: a finite graphical forest poset</li>
+<li><code>n</code>: a positive integer</li>
+</ul>
+<p>and keyword arguments </p>
+<ul>
+<li><code>fine</code>: if <code>False</code>, then the rational function is bivariate with each <span class="arithmatex">$T_v = T$</span>. The fine version is computed only by the <code>'flint'</code> engine. Default: <code>True</code>.</li>
+<li><code>engine</code>: <code>'auto'</code>, <code>'modular'</code> or <code>'flint'</code>. The modular engine handles the coarse versions only; <code>'auto'</code> uses it unless the computation is small, and uses <code>'flint'</code> otherwise. See <a href="../performance/#engines">Engines</a>. Default: <code>'auto'</code>.</li>
+<li><code>threads</code>: how many threads the modular engine uses. Default: <code>None</code>, meaning every core, or the environment variable <code>IDTHICK_THREADS</code>.</li>
+<li><code>seed</code>: makes the modular engine's random choices reproducible. Default: <code>None</code>.</li>
+<li><code>factored</code>: if true, return the numerator and a <code>Factorization</code> of the denominator, without multiplying the denominator out. This is much faster for large fine functions. Default: <code>False</code>.</li>
+<li><code>verbose</code>: if true, print the size of the computation, the engine used, and its progress. Default: <code>False</code>.</li>
+</ul>
+<h4 id="example-coarse-star-poset">Example (Coarse star poset)<a class="headerlink" href="#example-coarse-star-poset" title="Permanent link">&para;</a></h4>
+<p>We compute the <span class="arithmatex">$P$</span>-Igusa function of the star poset <span class="arithmatex">$P$</span> on five elements at <span class="arithmatex">$n = 1$</span>.</p>
+<pre><code class="language-python">sage: P = it.star_poset(5)
+sage: I = it.forest_P_Igusa(P, 1, fine=False)
+sage: I.factor()
+(-1) * (T - 1)^-5 * (T + 1) * (T^2 + 10*T + 1)
+</code></pre>
+<p>In other words, the coarse forest <span class="arithmatex">$P$</span>-Igusa function is </p>
+<div class="arithmatex">\[
+    \mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
+\]</div>
+<h4 id="example-chain">Example (Chain)<a class="headerlink" href="#example-chain" title="Permanent link">&para;</a></h4>
+<p>The fine <span class="arithmatex">$P$</span>-Igusa function of the chain poset <span class="arithmatex">$P$</span> on two elements at <span class="arithmatex">$n = 2$</span> has a variable for each non-zero <span class="arithmatex">$v \in L(P, 2)$</span>; for example, <code>T21</code> corresponds to <span class="arithmatex">$v = (2, 1)$</span>.</p>
+<pre><code class="language-python">sage: P = posets.ChainPoset(2)
+sage: I = it.forest_P_Igusa(P, 2)
+sage: I.parent().gens()
+(Y, T10, T11, T20, T21, T22)
+sage: I.numerator()
+Y^2*T10*T11*T21 - Y^2*T10*T21 + Y*T10*T11 + Y*T11*T20 + Y*T11*T21 - Y*T10 - Y*T11 + T11*T20 - Y*T21 - 1
+</code></pre>
+<p>This shows that the forest <span class="arithmatex">$P$</span>-Igusa function for <span class="arithmatex">$P$</span> is </p>
+<div class="arithmatex">\[
+    \mathrm{I}_{P, 2}(Y, \bm{T}) = \dfrac{1 + YT_{10} + YT_{11} - T_{11}T_{20} + YT_{21} - YT_{10}T_{11} - YT_{11}T_{20} - YT_{11}T_{21} + Y^2T_{10}T_{21} - Y^2T_{10}T_{11}T_{21}}{(1 - T_{10})(1 - T_{11})(1 - T_{20})(1 - T_{21})(1 - T_{22})} . 
+\]</div>
 <h2 id="local_zeta_function">local_zeta_function<a class="headerlink" href="#local_zeta_function" title="Permanent link">&para;</a></h2>
 <p>The (<strong>fine</strong>) <strong>local representation zeta function</strong> associated with the <span class="arithmatex">$\mathfrak{o}^n$</span>-id-thick representation <span class="arithmatex">$\Lambda$</span> of <span class="arithmatex">$\mathsf{Q} = \mathsf{Q}(P)$</span>, for some graphical forest poset <span class="arithmatex">$P$</span>, is </p>
 <div class="arithmatex">\[
@@ -142,7 +187,7 @@
 \]</div>
 <p>The <code>local_zeta_function</code> returns <span class="arithmatex">$W_{\mathsf{Q}(P), n}\left(q, \left(t_x\right)_{x\in P}\right)$</span> given arguments </p>
 <ul>
-<li><code>P</code>: a finite Sage poset; the modular engine needs a forest poset</li>
+<li><code>P</code>: a finite graphical forest poset</li>
 <li><code>n</code>: a positive integer</li>
 </ul>
 <p>and keyword arguments </p>
@@ -196,7 +241,7 @@ q^4 * t^14 * (q^2*t^11 + q^2*t^10 + q^2*t^9 + q*t^10 - q*t^9 - q*t^8 - q*t^7 - 2
 \]</div>
 <p>The <code>topological_zeta_function</code> returns <span class="arithmatex">$\mathrm{Z}_{\mathsf{Q}(P), n}\left(\left(s_x\right)_{x\in P}\right)$</span> given arguments </p>
 <ul>
-<li><code>P</code>: a finite Sage poset; the modular engine needs a forest poset</li>
+<li><code>P</code>: a finite graphical forest poset</li>
 <li><code>n</code>: a positive integer</li>
 </ul>
 <p>and keyword arguments </p>
@@ -235,51 +280,6 @@ s0^-1 * (s0 + s1)^-1 * (s0 + s1 + s2)^-1
 <div class="arithmatex">\[
     \mathrm{Z}_{\mathsf{Q}(P), 1}(\bm{s}) = \dfrac{1}{s_0(s_0 + s_1)(s_0+s_1+s_2)} . 
 \]</div>
-<h2 id="forest_p_igusa">forest_P_Igusa<a class="headerlink" href="#forest_p_igusa" title="Permanent link">&para;</a></h2>
-<p>We assume that <span class="arithmatex">$P$</span> is a graphical forest poset. We write <span class="arithmatex">$L(P, n)$</span> for the set of (bounded) <span class="arithmatex">$P$</span>-partitions <span class="arithmatex">$P \to \{0,1, \dots, n\}$</span> which excludes the zero <span class="arithmatex">$P$</span>-partition (see <a href="../posets/#bounded_p_partitions"><code>bounded_P_partitions</code></a>). 
-The <strong>forest <span class="arithmatex">$P$</span>-Igusa function</strong> of degree <span class="arithmatex">$n$</span> is </p>
-<div class="arithmatex">\[
-    \mathrm{I}_{P, n}(Y, \bm{T}) = \sum_{C} \Phi_C(Y) \prod_{v\in C}\dfrac{T_v}{1 - T_v},
-\]</div>
-<p>where <span class="arithmatex">$C$</span> is a chain of <span class="arithmatex">$L(P, n)$</span> and <span class="arithmatex">$\Phi_C(Y)$</span> is a product of <span class="arithmatex">$Y$</span>-binomial coefficients that count the number of points of a quiver Grassmannian upon <span class="arithmatex">$Y=q$</span>.</p>
-<p>The <code>forest_P_Igusa</code> returns <span class="arithmatex">$\mathrm{I}_{P, n}\left(Y, \bm{T}\right)$</span>, given arguments </p>
-<ul>
-<li><code>P</code>: a finite Sage poset; the modular engine needs a forest poset</li>
-<li><code>n</code>: a positive integer</li>
-</ul>
-<p>and keyword arguments </p>
-<ul>
-<li><code>fine</code>: if <code>False</code>, then the rational function is bivariate with each <span class="arithmatex">$T_v = T$</span>. The fine version is computed only by the <code>'flint'</code> engine. Default: <code>True</code>.</li>
-<li><code>engine</code>: <code>'auto'</code>, <code>'modular'</code> or <code>'flint'</code>. The modular engine handles the coarse versions only; <code>'auto'</code> uses it unless the computation is small, and uses <code>'flint'</code> otherwise. See <a href="../performance/#engines">Engines</a>. Default: <code>'auto'</code>.</li>
-<li><code>threads</code>: how many threads the modular engine uses. Default: <code>None</code>, meaning every core, or the environment variable <code>IDTHICK_THREADS</code>.</li>
-<li><code>seed</code>: makes the modular engine's random choices reproducible. Default: <code>None</code>.</li>
-<li><code>factored</code>: if true, return the numerator and a <code>Factorization</code> of the denominator, without multiplying the denominator out. This is much faster for large fine functions. Default: <code>False</code>.</li>
-<li><code>verbose</code>: if true, print the size of the computation, the engine used, and its progress. Default: <code>False</code>.</li>
-</ul>
-<h4 id="example-coarse-star-poset">Example (Coarse star poset)<a class="headerlink" href="#example-coarse-star-poset" title="Permanent link">&para;</a></h4>
-<p>We compute the <span class="arithmatex">$P$</span>-Igusa function of the star poset <span class="arithmatex">$P$</span> on five elements at <span class="arithmatex">$n = 1$</span>.</p>
-<pre><code class="language-python">sage: P = it.star_poset(5)
-sage: I = it.forest_P_Igusa(P, 1, fine=False)
-sage: I.factor()
-(-1) * (T - 1)^-5 * (T + 1) * (T^2 + 10*T + 1)
-</code></pre>
-<p>In other words, the coarse forest <span class="arithmatex">$P$</span>-Igusa function is </p>
-<div class="arithmatex">\[
-    \mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
-\]</div>
-<h4 id="example-chain">Example (Chain)<a class="headerlink" href="#example-chain" title="Permanent link">&para;</a></h4>
-<p>The fine <span class="arithmatex">$P$</span>-Igusa function of the chain poset <span class="arithmatex">$P$</span> on two elements at <span class="arithmatex">$n = 2$</span> has a variable for each non-zero <span class="arithmatex">$v \in L(P, 2)$</span>; for example, <code>T21</code> corresponds to <span class="arithmatex">$v = (2, 1)$</span>.</p>
-<pre><code class="language-python">sage: P = posets.ChainPoset(2)
-sage: I = it.forest_P_Igusa(P, 2)
-sage: I.parent().gens()
-(Y, T10, T11, T20, T21, T22)
-sage: I.numerator()
-Y^2*T10*T11*T21 - Y^2*T10*T21 + Y*T10*T11 + Y*T11*T20 + Y*T11*T21 - Y*T10 - Y*T11 + T11*T20 - Y*T21 - 1
-</code></pre>
-<p>This shows that the forest <span class="arithmatex">$P$</span>-Igusa function for <span class="arithmatex">$P$</span> is </p>
-<div class="arithmatex">\[
-    \mathrm{I}_{P, 2}(Y, \bm{T}) = \dfrac{1 + YT_{10} + YT_{11} - T_{11}T_{20} + YT_{21} - YT_{10}T_{11} - YT_{11}T_{20} - YT_{11}T_{21} + Y^2T_{10}T_{21} - Y^2T_{10}T_{11}T_{21}}{(1 - T_{10})(1 - T_{11})(1 - T_{20})(1 - T_{21})(1 - T_{22})} . 
-\]</div>
 <h2 id="reduced_zeta_function">reduced_zeta_function<a class="headerlink" href="#reduced_zeta_function" title="Permanent link">&para;</a></h2>
 <p>Thanks to the strong uniformity of the local representation zeta function <span class="arithmatex">$\zeta_{\mathsf{Q}, n, \mathfrak{o}}(\bm{s})$</span>, the associated (<strong>fine</strong>) <strong>reduced zeta function</strong> is given by</p>
 <div class="arithmatex">\[
@@ -287,7 +287,7 @@ Y^2*T10*T11*T21 - Y^2*T10*T21 + Y*T10*T11 + Y*T11*T20 + Y*T11*T21 - Y*T10 - Y*T1
 \]</div>
 <p>The <code>reduced_zeta_function</code> returns <span class="arithmatex">$\mathrm{R}_{\mathsf{Q}(P), n}(\bm{t})$</span> given arguments </p>
 <ul>
-<li><code>P</code>: a finite Sage poset; the modular engine needs a forest poset</li>
+<li><code>P</code>: a finite graphical forest poset</li>
 <li><code>n</code>: a positive integer</li>
 </ul>
 <p>and keyword arguments </p>

@@ -55,7 +55,7 @@ def compute_many(jobs, function=None, ncpus=None, big=4000, verbose=False, **kwd
 
     EXAMPLES::
 
-        sage: from IdThick import compute_many, topological_zeta_function, tree_posets
+        sage: from idthick import compute_many, topological_zeta_function, tree_posets
         sage: jobs = [((3, i), P, 2) for i, P in enumerate(tree_posets(3))]
         sage: out = sorted(compute_many(jobs, topological_zeta_function, ncpus=1))
         sage: [key for key, n, Z in out]

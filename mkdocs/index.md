@@ -8,12 +8,12 @@ IdThick computes four rational functions of $(P, n)$:
 
 - the local zeta function,
 - the topological zeta function,
-- the forest P-Igusa function,
+- the forest $P$-Igusa function,
 - the reduced zeta function.
 
 Most of the work runs in a C kernel. The exact rational function is recovered from it with modular arithmetic, or computed directly over FLINT.
 
-Users can choose to download and install a database of precomputed zeta functions for every tree poset with at most 13 elements.
+Users can choose to download and install a database of precomputed zeta functions for every graphical tree poset with at most 13 elements.
 
 ## Install
 

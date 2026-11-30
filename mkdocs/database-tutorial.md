@@ -12,7 +12,7 @@ Nothing is read yet. Each method below reads only what it needs.
 
 ## One poset
 
-Entries are labelled by $(m, \mathrm{idx}, n)$, with the tree posets labelled as in [Posets](posets.md#tree-posets-and-their-labels).
+Entries are labelled by $(m, \mathrm{idx}, n)$, with the graphical tree posets labelled as in [Posets](posets.md#graphical-tree-posets-and-their-labels).
 
 ```python
 sage: P = it.tree_poset(4, 5)

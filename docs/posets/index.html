@@ -106,10 +106,19 @@
             
             <li class="nav-item" data-level="1"><a href="#posets" class="nav-link">Posets</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-level="2"><a href="#tree-posets-and-their-labels" class="nav-link">Tree posets and their labels</a>
+            <li class="nav-item" data-level="2"><a href="#bounded_p_partitions" class="nav-link">bounded_P_partitions</a>
               <ul class="nav flex-column">
               </ul>
             </li>
+            <li class="nav-item" data-level="2"><a href="#is_delta_chain" class="nav-link">is_delta_chain</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            
+            <li class="nav-item" data-level="1"><a href="#graphical-tree-posets-and-their-labels" class="nav-link">Graphical tree posets and their labels</a>
+              <ul class="nav flex-column">
             <li class="nav-item" data-level="2"><a href="#tree_poset" class="nav-link">tree_poset</a>
               <ul class="nav flex-column">
               </ul>
@@ -122,14 +131,11 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-level="2"><a href="#families-of-trees" class="nav-link">Families of trees</a>
-              <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-level="2"><a href="#star_poset" class="nav-link">star_poset</a>
+            
+            <li class="nav-item" data-level="1"><a href="#families-of-trees" class="nav-link">Families of trees</a>
               <ul class="nav flex-column">
-              </ul>
-            </li>
             <li class="nav-item" data-level="2"><a href="#binary_tree_poset" class="nav-link">binary_tree_poset</a>
               <ul class="nav flex-column">
               </ul>
@@ -138,11 +144,7 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-level="2"><a href="#is_delta_chain" class="nav-link">is_delta_chain</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-level="2"><a href="#bounded_p_partitions" class="nav-link">bounded_P_partitions</a>
+            <li class="nav-item" data-level="2"><a href="#star_poset" class="nav-link">star_poset</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -154,115 +156,13 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="posets">Posets<a class="headerlink" href="#posets" title="Permanent link">&para;</a></h1>
-<p>The rational functions take any finite Sage poset; the modular engine needs one whose Hasse diagram is a forest. This page covers the labelled tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> used by the databases, some families of trees, the δ-chain condition, and the bounded P-partitions behind the computations.</p>
-<h2 id="tree-posets-and-their-labels">Tree posets and their labels<a class="headerlink" href="#tree-posets-and-their-labels" title="Permanent link">&para;</a></h2>
-<p>A tree poset is a poset whose Hasse diagram is a tree. The tree posets on <span class="arithmatex">$m$</span> elements are labelled <span class="arithmatex">$P_{m,0}, P_{m,1}, \dots$</span>; this is the labelling used in the databases and the papers. It comes from Sage's canonical labelling, and for <span class="arithmatex">$m \le 13$</span> IdThick checks it against the published list and warns if the installed Sage labels differently.</p>
-<p>Listing the tree posets on <span class="arithmatex">$m$</span> elements is done once per session and takes about 2 seconds for <span class="arithmatex">$m = 10$</span>, 12 seconds for <span class="arithmatex">$m = 11$</span> and a minute for <span class="arithmatex">$m = 12$</span>.</p>
-<h2 id="tree_poset">tree_poset<a class="headerlink" href="#tree_poset" title="Permanent link">&para;</a></h2>
-<p>The <code>tree_poset</code> returns <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, the tree poset on <code>m</code> elements with label <code>index</code>, given arguments</p>
-<ul>
-<li><code>m</code>: the number of elements</li>
-<li><code>index</code>: the label, counting from 0, so at most one less than the number of tree posets on <code>m</code> elements</li>
-</ul>
-<h4 id="example-a-tree-on-four-elements">Example (A tree on four elements)<a class="headerlink" href="#example-a-tree-on-four-elements" title="Permanent link">&para;</a></h4>
-<p>We construct <span class="arithmatex">$P_{4,5}$</span> and list its cover relations.</p>
-<pre><code class="language-python">sage: P = it.tree_poset(4, 5); P
-Finite poset containing 4 elements
-sage: P.cover_relations()
-[[1, 3], [0, 3], [3, 2]]
-</code></pre>
-<p>So <span class="arithmatex">$P_{4,5}$</span> is the poset with <span class="arithmatex">$0 &lt; 3$</span>, <span class="arithmatex">$1 &lt; 3$</span> and <span class="arithmatex">$3 &lt; 2$</span>.</p>
-<h2 id="tree_posets">tree_posets<a class="headerlink" href="#tree_posets" title="Permanent link">&para;</a></h2>
-<p>The <code>tree_posets</code> returns the list of all tree posets on <code>m</code> elements in label order, so that entry <code>idx</code> is <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, given argument</p>
-<ul>
-<li><code>m</code>: the number of elements</li>
-</ul>
-<h4 id="example-three-and-four-elements">Example (Three and four elements)<a class="headerlink" href="#example-three-and-four-elements" title="Permanent link">&para;</a></h4>
-<p>We list the cover relations of the three tree posets on three elements, and count the tree posets on four elements.</p>
-<pre><code class="language-python">sage: [P.cover_relations() for P in it.tree_posets(3)]
-[[[0, 1], [0, 2]], [[1, 2], [0, 2]], [[0, 2], [2, 1]]]
-sage: len(it.tree_posets(4))
-8
-</code></pre>
-<h2 id="tree_index">tree_index<a class="headerlink" href="#tree_index" title="Permanent link">&para;</a></h2>
-<p>The <code>tree_index</code> returns the label <code>idx</code> such that <code>P</code> is isomorphic to <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, where <span class="arithmatex">$m$</span> is the number of elements of <code>P</code>, given argument</p>
-<ul>
-<li><code>P</code>: a tree poset</li>
-</ul>
-<p>It raises <code>ValueError</code> if the Hasse diagram of <code>P</code> is not a tree. The first time it is used for a given <span class="arithmatex">$m$</span>, it lists all tree posets on <span class="arithmatex">$m$</span> elements (see the timings above).</p>
-<h4 id="example-labels">Example (Labels)<a class="headerlink" href="#example-labels" title="Permanent link">&para;</a></h4>
-<p>We recover the label of <span class="arithmatex">$P_{4,5}$</span>, and find the labels of its dual and of the star poset on four elements.</p>
-<pre><code class="language-python">sage: P = it.tree_poset(4, 5)
-sage: it.tree_index(P)
-5
-sage: it.tree_index(P.dual())
-7
-sage: it.tree_index(it.star_poset(4))
-0
-</code></pre>
-<p>So the dual of <span class="arithmatex">$P_{4,5}$</span> is <span class="arithmatex">$P_{4,7}$</span>, and the star poset on four elements is <span class="arithmatex">$P_{4,0}$</span>.</p>
-<h2 id="families-of-trees">Families of trees<a class="headerlink" href="#families-of-trees" title="Permanent link">&para;</a></h2>
-<p>IdThick builds stars and complete trees on the elements <span class="arithmatex">$0, 1, \dots$</span>, with the root <span class="arithmatex">$0$</span> at the bottom. Sage already has the others:</p>
-<ul>
-<li><code>posets.ChainPoset(n)</code>: the path <span class="arithmatex">$0 &lt; 1 &lt; \dots &lt; n-1$</span>;</li>
-<li><code>posets.UpDownPoset(n)</code>: the zigzag <span class="arithmatex">$0 &lt; 1 &gt; 2 &lt; 3 \dots$</span>;</li>
-<li><code>P.dual()</code>: any of them upside down, for example a star with its centre on top.</li>
-</ul>
-<h2 id="star_poset">star_poset<a class="headerlink" href="#star_poset" title="Permanent link">&para;</a></h2>
-<p>The <code>star_poset</code> returns the star poset on <code>n</code> elements, in which <span class="arithmatex">$0$</span> is covered by each of <span class="arithmatex">$1, \dots, n-1$</span>, given argument</p>
-<ul>
-<li><code>n</code>: the number of elements</li>
-</ul>
-<h4 id="example-four-elements">Example (Four elements)<a class="headerlink" href="#example-four-elements" title="Permanent link">&para;</a></h4>
-<p>We construct the star poset on four elements.</p>
-<pre><code class="language-python">sage: it.star_poset(4).cover_relations()
-[[0, 1], [0, 2], [0, 3]]
-</code></pre>
-<h2 id="binary_tree_poset">binary_tree_poset<a class="headerlink" href="#binary_tree_poset" title="Permanent link">&para;</a></h2>
-<p>The <code>binary_tree_poset</code> returns the complete binary tree of height <span class="arithmatex">$h$</span>, with <span class="arithmatex">$2^{h+1} - 1$</span> elements, in which the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$2i+1$</span> and <span class="arithmatex">$2i+2$</span>, given argument</p>
-<ul>
-<li><code>height</code>: the height <span class="arithmatex">$h$</span></li>
-</ul>
-<h4 id="example-height-two">Example (Height two)<a class="headerlink" href="#example-height-two" title="Permanent link">&para;</a></h4>
-<p>We construct the complete binary tree of height <span class="arithmatex">$2$</span>.</p>
-<pre><code class="language-python">sage: B = it.binary_tree_poset(2)
-sage: len(B), B.cover_relations()
-(7, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]])
-</code></pre>
-<h2 id="kary_tree_poset">kary_tree_poset<a class="headerlink" href="#kary_tree_poset" title="Permanent link">&para;</a></h2>
-<p>The <code>kary_tree_poset</code> returns the complete <span class="arithmatex">$k$</span>-ary tree of the given height, in which the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$ki + 1, \dots, ki + k$</span>, given arguments</p>
-<ul>
-<li><code>k</code>: the number of children of each inner element; for <span class="arithmatex">$k = 1$</span> the tree is the chain on <code>height + 1</code> elements</li>
-<li><code>height</code>: the height</li>
-</ul>
-<h4 id="example-ternary-tree">Example (Ternary tree)<a class="headerlink" href="#example-ternary-tree" title="Permanent link">&para;</a></h4>
-<p>We construct the complete ternary tree of height <span class="arithmatex">$1$</span>.</p>
-<pre><code class="language-python">sage: it.kary_tree_poset(3, 1).cover_relations()
-[[0, 1], [0, 2], [0, 3]]
-</code></pre>
-<p>This is the star poset on four elements.</p>
-<h2 id="is_delta_chain">is_delta_chain<a class="headerlink" href="#is_delta_chain" title="Permanent link">&para;</a></h2>
-<p>A finite poset <span class="arithmatex">$P$</span> satisfies Stanley's <strong>δ-chain condition</strong>, in the form used here, if for every <span class="arithmatex">$x \in P$</span> all maximal chains of the principal filter <span class="arithmatex">$\{y \geqslant x\}$</span> have the same length. For the local zeta functions this decides the functional equation: the condition implies it, and on all the data computed so far the converse holds too. The modular engine uses the symmetry that the functional equation gives only when the condition holds.</p>
-<p>The <code>is_delta_chain</code> returns whether <code>P</code> satisfies the δ-chain condition, given argument</p>
-<ul>
-<li><code>P</code>: a finite Sage poset</li>
-</ul>
-<h4 id="example-chains-and-trees">Example (Chains and trees)<a class="headerlink" href="#example-chains-and-trees" title="Permanent link">&para;</a></h4>
-<p>We check the condition for a chain on three elements, for a tree on four elements, and for all eight tree posets on four elements.</p>
-<pre><code class="language-python">sage: it.is_delta_chain(Poset(([0, 1, 2], [[0, 1], [1, 2]])))
-True
-sage: it.is_delta_chain(Poset(([0, 1, 2, 3], [[0, 1], [1, 2], [0, 3]])))
-False
-sage: [it.is_delta_chain(Q) for Q in it.tree_posets(4)]
-[True, False, True, True, True, True, True, True]
-</code></pre>
-<p>Among the tree posets on four elements, only <span class="arithmatex">$P_{4,1}$</span> fails the condition.</p>
+<p>The rational functions take a finite graphical forest poset: a Sage poset whose Hasse diagram is a forest. This page covers the labelled graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> used by the databases, some families of trees, the <span class="arithmatex">$\delta$</span>-chain condition, and the bounded <span class="arithmatex">$P$</span>-partitions behind the computations. </p>
 <h2 id="bounded_p_partitions">bounded_P_partitions<a class="headerlink" href="#bounded_p_partitions" title="Permanent link">&para;</a></h2>
-<p>For a finite poset <span class="arithmatex">$P$</span> and <span class="arithmatex">$n \geqslant 0$</span>, the <strong>bounded <span class="arithmatex">$P$</span>-partitions</strong> <span class="arithmatex">$L(P, n)$</span> are the tuples <span class="arithmatex">$v$</span> with entries in <span class="arithmatex">$\{0, \dots, n\}$</span>, indexed like <code>list(P)</code>, with <span class="arithmatex">$v_x \geqslant v_y$</span> for every cover <span class="arithmatex">$x &lt; y$</span> of <span class="arithmatex">$P$</span>. <span class="arithmatex">$L(P, n)$</span> is the lattice the rational functions are computed over, and its elements name the variables of the fine <code>forest_P_Igusa</code>.</p>
+<p>For a finite poset <span class="arithmatex">$P$</span> and positive integer <span class="arithmatex">$n$</span>, the <strong>bounded <span class="arithmatex">$P$</span>-partitions</strong> <span class="arithmatex">$L(P, n)$</span> are the tuples <span class="arithmatex">$v$</span> with entries in <span class="arithmatex">$\{0, \dots, n\}$</span>, indexed like <code>list(P)</code>, with <span class="arithmatex">$v_x \geqslant v_y$</span> for every cover <span class="arithmatex">$x &lt; y$</span> of <span class="arithmatex">$P$</span>.</p>
 <p>The <code>bounded_P_partitions</code> returns <span class="arithmatex">$L(P, n)$</span> as a sorted list, given arguments</p>
 <ul>
 <li><code>P</code>: a finite Sage poset</li>
-<li><code>n</code>: a non-negative integer</li>
+<li><code>n</code>: a positive integer</li>
 </ul>
 <p>and keyword argument</p>
 <ul>
@@ -279,6 +179,108 @@ sage: it.bounded_P_partitions(posets.ChainPoset(2), 2, lattice=True)
 <p>We list the bounded <span class="arithmatex">$P$</span>-partitions of the star poset on three elements with entries at most <span class="arithmatex">$1$</span>.</p>
 <pre><code class="language-python">sage: it.bounded_P_partitions(it.star_poset(3), 1)
 [(1, 0, 0), (1, 0, 1), (1, 1, 0)]
+</code></pre>
+<h2 id="is_delta_chain">is_delta_chain<a class="headerlink" href="#is_delta_chain" title="Permanent link">&para;</a></h2>
+<p>A finite poset <span class="arithmatex">$P$</span> satisfies Stanley's <strong><span class="arithmatex">$\delta$</span>-chain condition</strong>, in the form used here, if for every <span class="arithmatex">$x \in P$</span> all maximal chains of the principal filter <span class="arithmatex">$\{y \geqslant x\}$</span> have the same length.</p>
+<p>The <code>is_delta_chain</code> returns whether <span class="arithmatex">$P$</span> satisfies the <span class="arithmatex">$\delta$</span>-chain condition, given argument</p>
+<ul>
+<li><code>P</code>: a finite Sage poset</li>
+</ul>
+<h4 id="example-chains-and-trees">Example (Chains and trees)<a class="headerlink" href="#example-chains-and-trees" title="Permanent link">&para;</a></h4>
+<p>We check the condition for a chain on three elements, for a tree on four elements, and for all eight graphical tree posets on four elements.</p>
+<pre><code class="language-python">sage: it.is_delta_chain(Poset(([0, 1, 2], [[0, 1], [1, 2]])))
+True
+sage: it.is_delta_chain(Poset(([0, 1, 2, 3], [[0, 1], [1, 2], [0, 3]])))
+False
+sage: [it.is_delta_chain(Q) for Q in it.tree_posets(4)]
+[True, False, True, True, True, True, True, True]
+</code></pre>
+<p>Among the graphical tree posets on four elements, only <span class="arithmatex">$P_{4,1}$</span> fails the condition.</p>
+<h1 id="graphical-tree-posets-and-their-labels">Graphical tree posets and their labels<a class="headerlink" href="#graphical-tree-posets-and-their-labels" title="Permanent link">&para;</a></h1>
+<p>A <strong>graphical tree</strong> (resp. <strong>forest</strong>) <strong>poset</strong> is a poset whose Hasse diagram is a tree (resp. forest). The graphical tree posets on <span class="arithmatex">$m$</span> elements are labelled <span class="arithmatex">$P_{m,0}, P_{m,1}, \dots$</span>; this is Sage's canonical labelling and is used in the databases.</p>
+<h2 id="tree_poset">tree_poset<a class="headerlink" href="#tree_poset" title="Permanent link">&para;</a></h2>
+<p>The <code>tree_poset</code> returns <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, the graphical tree poset on <code>m</code> elements with label <code>index</code>, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>index</code>: the label, counting from 0</li>
+</ul>
+<h4 id="example-a-tree-on-four-elements">Example (A tree on four elements)<a class="headerlink" href="#example-a-tree-on-four-elements" title="Permanent link">&para;</a></h4>
+<p>We construct <span class="arithmatex">$P_{4,5}$</span> and list its cover relations.</p>
+<pre><code class="language-python">sage: P = it.tree_poset(4, 5); P
+Finite poset containing 4 elements
+sage: P.cover_relations()
+[[1, 3], [0, 3], [3, 2]]
+</code></pre>
+<p>So <span class="arithmatex">$P_{4,5}$</span> is the poset with <span class="arithmatex">$0 &lt; 3$</span>, <span class="arithmatex">$1 &lt; 3$</span> and <span class="arithmatex">$3 &lt; 2$</span>.</p>
+<h2 id="tree_posets">tree_posets<a class="headerlink" href="#tree_posets" title="Permanent link">&para;</a></h2>
+<p>The <code>tree_posets</code> returns the list of all graphical tree posets on <code>m</code> elements in label order, so that entry <code>idx</code> is <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, given argument</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+</ul>
+<h4 id="example-three-and-four-elements">Example (Three and four elements)<a class="headerlink" href="#example-three-and-four-elements" title="Permanent link">&para;</a></h4>
+<p>We list the cover relations of the three graphical tree posets on three elements, and count the graphical tree posets on four elements.</p>
+<pre><code class="language-python">sage: [P.cover_relations() for P in it.tree_posets(3)]
+[[[0, 1], [0, 2]], [[1, 2], [0, 2]], [[0, 2], [2, 1]]]
+sage: len(it.tree_posets(4))
+8
+</code></pre>
+<h2 id="tree_index">tree_index<a class="headerlink" href="#tree_index" title="Permanent link">&para;</a></h2>
+<p>The <code>tree_index</code> returns the label <code>idx</code> such that <span class="arithmatex">$P$</span> is isomorphic to <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, where <span class="arithmatex">$m$</span> is the number of elements of <span class="arithmatex">$P$</span>, given argument</p>
+<ul>
+<li><code>P</code>: a graphical tree poset</li>
+</ul>
+<p>The first time it is used for a given <span class="arithmatex">$m$</span>, it lists all graphical tree posets on <span class="arithmatex">$m$</span> elements.</p>
+<h4 id="example-labels">Example (Labels)<a class="headerlink" href="#example-labels" title="Permanent link">&para;</a></h4>
+<p>We recover the label of <span class="arithmatex">$P_{4,5}$</span>, and find the labels of its dual and of the star poset on four elements.</p>
+<pre><code class="language-python">sage: P = it.tree_poset(4, 5)
+sage: it.tree_index(P)
+5
+sage: it.tree_index(P.dual())
+7
+sage: it.tree_index(it.star_poset(4))
+0
+</code></pre>
+<p>So the dual of <span class="arithmatex">$P_{4,5}$</span> is <span class="arithmatex">$P_{4,7}$</span>, and the star poset on four elements is <span class="arithmatex">$P_{4,0}$</span>. (One could see this <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,1-2,2-3&amp;n=2&amp;k=local">here</a> as well.)</p>
+<h1 id="families-of-trees">Families of trees<a class="headerlink" href="#families-of-trees" title="Permanent link">&para;</a></h1>
+<p>IdThick builds stars and complete trees on the elements <span class="arithmatex">$0, 1, \dots$</span>, with the root <span class="arithmatex">$0$</span> at the bottom. Sage already has other common families or constructions:</p>
+<ul>
+<li><code>posets.ChainPoset(n)</code>: the path <span class="arithmatex">$0 &lt; 1 &lt; \dots &lt; n-1$</span>;</li>
+<li><code>posets.UpDownPoset(n)</code>: the zigzag <span class="arithmatex">$0 &lt; 1 &gt; 2 &lt; 3 \dots$</span>;</li>
+<li><code>P.dual()</code>: any of them upside down, for example a star with its centre on top.</li>
+</ul>
+<h2 id="binary_tree_poset">binary_tree_poset<a class="headerlink" href="#binary_tree_poset" title="Permanent link">&para;</a></h2>
+<p>The complete binary tree of height <span class="arithmatex">$h$</span> is the rank-<span class="arithmatex">$h$</span> poset with <span class="arithmatex">$2^{h+1} - 1$</span> elements where the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$2i+1$</span> and <span class="arithmatex">$2i+2$</span>. The <code>binary_tree_poset</code> returns the complete binary tree of height <span class="arithmatex">$h$</span> given</p>
+<ul>
+<li><code>height</code>: the height <span class="arithmatex">$h$</span></li>
+</ul>
+<h4 id="example-height-two">Example (Height two)<a class="headerlink" href="#example-height-two" title="Permanent link">&para;</a></h4>
+<p>We construct the complete binary tree of height <span class="arithmatex">$2$</span>.</p>
+<pre><code class="language-python">sage: B = it.binary_tree_poset(2)
+sage: len(B), B.cover_relations()
+(7, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]])
+</code></pre>
+<h2 id="kary_tree_poset">kary_tree_poset<a class="headerlink" href="#kary_tree_poset" title="Permanent link">&para;</a></h2>
+<p>The complete <span class="arithmatex">$k$</span>-ary tree of height <span class="arithmatex">$h$</span> is the rank-<span class="arithmatex">$h$</span> poset where the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$ki + 1, \dots, ki + k$</span>. The <code>kary_tree_poset</code> returns the complete <span class="arithmatex">$k$</span>-ary tree given arguments</p>
+<ul>
+<li><code>k</code>: the number of children of each inner element; for <span class="arithmatex">$k = 1$</span> the tree is the chain on <code>height + 1</code> elements</li>
+<li><code>height</code>: the height</li>
+</ul>
+<h4 id="example-ternary-tree">Example (Ternary tree)<a class="headerlink" href="#example-ternary-tree" title="Permanent link">&para;</a></h4>
+<p>We construct the complete ternary tree of height <span class="arithmatex">$1$</span>.</p>
+<pre><code class="language-python">sage: it.kary_tree_poset(3, 1).cover_relations()
+[[0, 1], [0, 2], [0, 3]]
+</code></pre>
+<p>This is the star poset on four elements.</p>
+<h2 id="star_poset">star_poset<a class="headerlink" href="#star_poset" title="Permanent link">&para;</a></h2>
+<p>The star poset on <span class="arithmatex">$n$</span> elements <span class="arithmatex">$\{0,1,\dots, n-1\}$</span> is the poset where <span class="arithmatex">$0$</span> is covered by each <span class="arithmatex">$1, \dots, n-1$</span> and each positive, distinct <span class="arithmatex">$i$</span> and <span class="arithmatex">$j$</span> are incomparable. 
+The <code>star_poset</code> returns the star poset on <span class="arithmatex">$n$</span> elements given</p>
+<ul>
+<li><code>n</code>: the number of elements</li>
+</ul>
+<h4 id="example-four-elements">Example (Four elements)<a class="headerlink" href="#example-four-elements" title="Permanent link">&para;</a></h4>
+<p>We construct the star poset on four elements.</p>
+<pre><code class="language-python">sage: it.star_poset(4).cover_relations()
+[[0, 1], [0, 2], [0, 3]]
 </code></pre></div>
             </div>
         </div>

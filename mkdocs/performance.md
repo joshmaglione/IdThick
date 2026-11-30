@@ -4,7 +4,7 @@
 
 Two engines compute the rational functions; the `engine` option of each [rational function](rational-functions.md) chooses between them.
 
-- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only, and needs a poset whose Hasse diagram is a forest. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
+- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
 - **`'flint'`**: exact rational functions over FLINT, with denominators kept as products of known factors. It handles every version, coarse and fine.
 
 With `engine='auto'` (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same canonical rational function.
@@ -52,9 +52,9 @@ Any other keyword (`fine`, `engine`, `seed`, ...) is passed to `function`; `thre
 
 Small jobs run in separate processes with one thread each, which keeps every core busy even when each job is tiny (and the flint engine, which uses one core, would otherwise leave the rest idle). Large jobs then run one at a time, each with every core.
 
-#### Example (Tree posets on three elements)
+#### Example (Graphical tree posets on three elements)
 
-We compute the topological zeta functions of the three tree posets on three elements at $n = 2$, keyed by their labels.
+We compute the topological zeta functions of the three graphical tree posets on three elements at $n = 2$, keyed by their labels.
 
 ```python
 sage: jobs = [((3, i), P, 2) for i, P in enumerate(it.tree_posets(3))]

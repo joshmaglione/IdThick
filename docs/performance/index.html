@@ -141,7 +141,7 @@
 <h2 id="engines">Engines<a class="headerlink" href="#engines" title="Permanent link">&para;</a></h2>
 <p>Two engines compute the rational functions; the <code>engine</code> option of each <a href="../rational-functions/">rational function</a> chooses between them.</p>
 <ul>
-<li><strong><code>'modular'</code></strong>: the computation runs in C on numbers modulo primes below <span class="arithmatex">$2^{31}$</span>, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only, and needs a poset whose Hasse diagram is a forest. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, <code>ReconstructionError</code> is raised.</li>
+<li><strong><code>'modular'</code></strong>: the computation runs in C on numbers modulo primes below <span class="arithmatex">$2^{31}$</span>, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, <code>ReconstructionError</code> is raised.</li>
 <li><strong><code>'flint'</code></strong>: exact rational functions over FLINT, with denominators kept as products of known factors. It handles every version, coarse and fine.</li>
 </ul>
 <p>With <code>engine='auto'</code> (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same canonical rational function.</p>
@@ -179,8 +179,8 @@ numerator grid: plain, 1 x 13 (plain would be 1 x 13)
 </ul>
 <p>Any other keyword (<code>fine</code>, <code>engine</code>, <code>seed</code>, ...) is passed to <code>function</code>; <code>threads</code> cannot be given, since <code>compute_many</code> sets it.</p>
 <p>Small jobs run in separate processes with one thread each, which keeps every core busy even when each job is tiny (and the flint engine, which uses one core, would otherwise leave the rest idle). Large jobs then run one at a time, each with every core.</p>
-<h4 id="example-tree-posets-on-three-elements">Example (Tree posets on three elements)<a class="headerlink" href="#example-tree-posets-on-three-elements" title="Permanent link">&para;</a></h4>
-<p>We compute the topological zeta functions of the three tree posets on three elements at <span class="arithmatex">$n = 2$</span>, keyed by their labels.</p>
+<h4 id="example-graphical-tree-posets-on-three-elements">Example (Graphical tree posets on three elements)<a class="headerlink" href="#example-graphical-tree-posets-on-three-elements" title="Permanent link">&para;</a></h4>
+<p>We compute the topological zeta functions of the three graphical tree posets on three elements at <span class="arithmatex">$n = 2$</span>, keyed by their labels.</p>
 <pre><code class="language-python">sage: jobs = [((3, i), P, 2) for i, P in enumerate(it.tree_posets(3))]
 sage: sorted((key, n) for key, n, Z in it.compute_many(jobs, it.topological_zeta_function))
 [((3, 0), 2), ((3, 1), 2), ((3, 2), 2)]

@@ -198,14 +198,14 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h1>
-<p>IdThick's databases hold precomputed coarse local and topological zeta functions of the tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#tree-posets-and-their-labels">Posets</a>). They have two uses:</p>
+<p>IdThick's databases hold precomputed coarse local and topological zeta functions of the graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#graphical-tree-posets-and-their-labels">Posets</a>). They have two uses:</p>
 <ul>
 <li><strong>Speed.</strong> When a database is available, <code>local_zeta_function</code> and <code>topological_zeta_function</code> read a stored function instead of computing it, which takes milliseconds.</li>
 <li><strong>Exploration.</strong> The data can be searched for patterns and used to test conjectures; see <a href="../database-tutorial/">Exploring the database</a>.</li>
 </ul>
 <p>There are two databases: the full one, with every computed function, and a smaller lite one. <!-- TODO: what the lite database holds --></p>
 <h2 id="what-the-full-database-holds">What the full database holds<a class="headerlink" href="#what-the-full-database-holds" title="Permanent link">&para;</a></h2>
-<p>Every tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows a database.</p>
+<p>Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all graphical tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of graphical tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows a database.</p>
 <pre><code class="language-text">                local     topological
  m    count   1234567890   1234567890
  1        1   ██████████   ██████████
@@ -389,16 +389,16 @@ sage: sum(1 for r in db.rows(kind=&quot;topological&quot;, m=6, n=2))
 91
 </code></pre>
 <h2 id="coverage">.coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
-<p>The <code>.coverage</code> method returns what is stored, as a dict <code>{(kind, m, n): (entries stored, tree posets on m elements)}</code>. In the full database the two numbers are equal wherever anything is stored.</p>
+<p>The <code>.coverage</code> method returns what is stored, as a dict <code>{(kind, m, n): (entries stored, graphical tree posets on m elements)}</code>. In the full database the two numbers are equal wherever anything is stored.</p>
 <h4 id="example-four-elements">Example (Four elements)<a class="headerlink" href="#example-four-elements" title="Permanent link">&para;</a></h4>
 <p>We look up how many topological zeta functions are stored for <span class="arithmatex">$m = 4$</span> and <span class="arithmatex">$n = 2$</span>.</p>
 <pre><code class="language-python">sage: cov = db.coverage()
 sage: cov[&quot;topological&quot;, 4, 2]
 (8, 8)
 </code></pre>
-<p>So all eight tree posets on four elements are stored.</p>
+<p>So all eight graphical tree posets on four elements are stored.</p>
 <h2 id="print_coverage">.print_coverage<a class="headerlink" href="#print_coverage" title="Permanent link">&para;</a></h2>
-<p>The <code>.print_coverage</code> method prints what is stored as a grid: <span class="arithmatex">$m$</span> down the side, with the number of tree posets on <span class="arithmatex">$m$</span> elements, <span class="arithmatex">$n$</span> across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument</p>
+<p>The <code>.print_coverage</code> method prints what is stored as a grid: <span class="arithmatex">$m$</span> down the side, with the number of graphical tree posets on <span class="arithmatex">$m$</span> elements, <span class="arithmatex">$n$</span> across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument</p>
 <ul>
 <li><code>layout</code>: <code>'dense'</code> (one run of glyphs per kind, the narrowest), <code>'split'</code> (two spaced-out grids side by side) or <code>'paired'</code> (both kinds in one two-character cell). Default: <code>'dense'</code>.</li>
 </ul>

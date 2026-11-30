@@ -1,6 +1,6 @@
 # Database
 
-IdThick's databases hold precomputed coarse local and topological zeta functions of the tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#tree-posets-and-their-labels)). They have two uses:
+IdThick's databases hold precomputed coarse local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). They have two uses:
 
 - **Speed.** When a database is available, `local_zeta_function` and `topological_zeta_function` read a stored function instead of computing it, which takes milliseconds.
 - **Exploration.** The data can be searched for patterns and used to test conjectures; see [Exploring the database](database-tutorial.md).
@@ -9,7 +9,7 @@ There are two databases: the full one, with every computed function, and a small
 
 ## What the full database holds
 
-Every tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of tree posets on $m$ elements, and $n$ runs across from 1 to 10. This is how [`.print_coverage`](#print_coverage) shows a database.
+Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all graphical tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of graphical tree posets on $m$ elements, and $n$ runs across from 1 to 10. This is how [`.print_coverage`](#print_coverage) shows a database.
 
 ```text
                 local     topological
@@ -261,7 +261,7 @@ sage: sum(1 for r in db.rows(kind="topological", m=6, n=2))
 
 ## .coverage
 
-The `.coverage` method returns what is stored, as a dict `{(kind, m, n): (entries stored, tree posets on m elements)}`. In the full database the two numbers are equal wherever anything is stored.
+The `.coverage` method returns what is stored, as a dict `{(kind, m, n): (entries stored, graphical tree posets on m elements)}`. In the full database the two numbers are equal wherever anything is stored.
 
 #### Example (Four elements)
 
@@ -273,11 +273,11 @@ sage: cov["topological", 4, 2]
 (8, 8)
 ```
 
-So all eight tree posets on four elements are stored.
+So all eight graphical tree posets on four elements are stored.
 
 ## .print_coverage
 
-The `.print_coverage` method prints what is stored as a grid: $m$ down the side, with the number of tree posets on $m$ elements, $n$ across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument
+The `.print_coverage` method prints what is stored as a grid: $m$ down the side, with the number of graphical tree posets on $m$ elements, $n$ across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument
 
 - `layout`: `'dense'` (one run of glyphs per kind, the narrowest), `'split'` (two spaced-out grids side by side) or `'paired'` (both kinds in one two-character cell). Default: `'dense'`.
 

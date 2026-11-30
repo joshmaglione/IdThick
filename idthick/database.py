@@ -1,10 +1,10 @@
 """Read-only access to an IdThick database.
 
 The database (SQLite) holds the coarse local and topological zeta functions
-of tree posets P_{m,idx}, each with the time, machine and code version it was
-computed with:
+of graphical tree posets P_{m,idx}, each with the time, machine and code
+version it was computed with:
 
-    posets      (poset_id, m, idx, arcs)            the tree posets P_{m,idx}
+    posets      (poset_id, m, idx, arcs)            graphical tree posets P_{m,idx}
     functions   (fn_id, kind, num, den, ...)        distinct rational functions
     invariants  (poset_id, n, kind, fn_id, ...)     one row per computed invariant
     rows                                             a view joining everything
@@ -295,7 +295,7 @@ class Database(object):
     # posets
     def arcs(self, m, idx):
         """The Hasse diagram of P_{m,idx} as arcs (a, b) on 0, ..., m-1."""
-        row = self.conn.execute("SELECT arcs FROM posets WHERE m = ? AND idx = ?", (m, idx)).fetchone()
+        row = self.conn.execute("SELECT arcs FROM posets WHERE m = ? AND idx = ?", (int(m), int(idx))).fetchone()
         if row is None:
             raise KeyError("no poset P_{%d,%d}" % (m, idx))
         return tuple(map(tuple, json.loads(row[0])))
@@ -307,7 +307,7 @@ class Database(object):
     def _fn(self, m, idx, n, kind):
         row = self.conn.execute(
             "SELECT i.fn_id FROM invariants i JOIN posets p USING (poset_id) "
-            "WHERE p.m = ? AND p.idx = ? AND i.n = ? AND i.kind = ?", (m, idx, n, _kind(kind))).fetchone()
+            "WHERE p.m = ? AND p.idx = ? AND i.n = ? AND i.kind = ?", (int(m), int(idx), int(n), _kind(kind))).fetchone()
         if row is None:
             raise KeyError("P_{%d,%d} at n = %d (%s) is not in the database" % (m, idx, n, kind))
         return row[0]
@@ -322,7 +322,7 @@ class Database(object):
         factored=True), 'flint' ((N, D) as python-flint polynomials) or 'raw'
         ((N as a dict of coefficients, the denominator's factor list))."""
         kind, num, den = self.conn.execute("SELECT kind, num, den FROM functions WHERE fn_id = ?",
-                                           (fn_id,)).fetchone()
+                                           (int(fn_id),)).fetchone()
         N = _decode_numerator(_unpack(num))
         _, D = _decode_denominator(den)
         if form == "raw":
@@ -348,7 +348,7 @@ class Database(object):
     def function_poles(self, fn_id):
         """{s: order} for the real poles of a stored function, in increasing s,
         read off its denominator."""
-        (den,) = self.conn.execute("SELECT den FROM functions WHERE fn_id = ?", (fn_id,)).fetchone()
+        (den,) = self.conn.execute("SELECT den FROM functions WHERE fn_id = ?", (int(fn_id),)).fetchone()
         return dict(sorted((Fraction(a, b), o) for a, b, o in _denominator_poles(den)))
 
     def record(self, m, idx, n, kind="local"):
@@ -356,7 +356,7 @@ class Database(object):
         fingerprint, functional equation, time, threads, machine, code."""
         cur = self.conn.execute(
             "SELECT * FROM rows WHERE m = ? AND idx = ? AND n = ? AND kind = ?",
-            (m, idx, n, _KIND_NAMES[_kind(kind)]))
+            (int(m), int(idx), int(n), _KIND_NAMES[_kind(kind)]))
         row = cur.fetchone()
         if row is None:
             raise KeyError("not in the database")
@@ -373,7 +373,8 @@ class Database(object):
         """Iterate over stored invariants as dicts (m, idx, n, kind, fn_id, ...);
         get the function itself with db.function(row['fn_id'])."""
         q, args = "SELECT * FROM rows WHERE 1", []
-        for col, val in (("kind", _KIND_NAMES[_kind(kind)] if kind is not None else None), ("m", m), ("n", n)):
+        for col, val in (("kind", _KIND_NAMES[_kind(kind)] if kind is not None else None),
+                         ("m", None if m is None else int(m)), ("n", None if n is None else int(n))):
             if val is not None:
                 q += " AND %s = ?" % col
                 args.append(val)
@@ -383,8 +384,8 @@ class Database(object):
             yield dict(zip(cols, row))
 
     def coverage(self):
-        """{(kind, m, n): (rows stored, tree posets on m elements)}. A lite
-        database stores some rows of a cell, the full one every row."""
+        """{(kind, m, n): (rows stored, graphical tree posets on m elements)}.
+        A lite database stores some rows of a cell, the full one every row."""
         tot = dict(self.conn.execute("SELECT m, count(*) FROM posets GROUP BY m"))
         tot.update(_TREE_POSET_COUNTS)
         return {(_KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
@@ -393,8 +394,8 @@ class Database(object):
 
     def print_coverage(self, layout="dense"):
         """Print what is stored as a grid: m down the side, with the number of
-        tree posets on m elements, n across, and for each kind one glyph per
-        cell for how much of it is stored.
+        graphical tree posets on m elements, n across, and for each kind one
+        glyph per cell for how much of it is stored.
 
         layout: 'dense' (one run of glyphs per kind, the narrowest), 'split'
         (two spaced-out grids side by side) or 'paired' (both kinds in one

@@ -44,7 +44,7 @@ from sage.all import Factorization, PolynomialRing, QQ, ZZ, cyclotomic_polynomia
 from . import _reconstruct
 from . import database as _database
 from ._exact import _canonical, _exact_padic, _exact_top
-from ._posets import _cover_arcs
+from ._posets import _check_forest, _cover_arcs, _positive_n
 from .P_partitions import bounded_P_partitions, _lattice_context
 from .trees import is_delta_chain
 
@@ -230,7 +230,7 @@ def _padic(P, n, sub=None, verbose=False, engine="auto", threads=None,
     spec = _MODULAR_PADIC[sub]
     prob = _PadicProblem(ctx, spec, n, m, delta_chain=is_delta_chain(arcs, m))
     terms, factors, shape = _reconstruct.reconstruct(
-        prob, random.Random(seed), threads, verbose)
+        prob, random.Random(seed if seed is None else int(seed)), threads, verbose)
     Z = _modular_result(_padic_ring(P, n, sub), spec["nvars"], terms, factors,
                         shape, factored, integral_ring=False)
     return Z if factored else _canonical(Z)
@@ -254,7 +254,7 @@ def _topological(P, n, sub=None, verbose=False, engine="auto", threads=None,
         return _exact_top(P, n, sub, _top_ring(P, sub), verbose, factored)
     prob = _TopProblem(ctx)
     terms, factors, shape = _reconstruct.reconstruct(
-        prob, random.Random(seed), threads, verbose)
+        prob, random.Random(seed if seed is None else int(seed)), threads, verbose)
     Z = _modular_result(_top_ring(P, sub), 1, terms, factors, shape,
                         factored, integral_ring=True)
     return Z if factored else _canonical(Z)
@@ -280,8 +280,9 @@ def local_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=None
 
     INPUT:
 
-    - ``P`` -- a finite Sage poset (a forest poset for the modular engine)
-    - ``n`` -- a non-negative integer
+    - ``P`` -- a finite graphical forest poset: a Sage poset whose Hasse
+      diagram is a forest
+    - ``n`` -- a positive integer
     %s
     - ``database`` -- True (default): if an IdThick database is found (see
       ``set_database``) and stores this coarse function, read it from there
@@ -293,11 +294,13 @@ def local_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=None
 
     EXAMPLES::
 
-        sage: from IdThick import local_zeta_function, tree_poset
+        sage: from idthick import local_zeta_function, tree_poset
         sage: Z = local_zeta_function(tree_poset(3, 0), 2)
         sage: Z.parent()
         Fraction Field of Multivariate Polynomial Ring in q, t over Rational Field
     """
+    _check_forest(P)
+    n = _positive_n(n)
     _database._check_flag(database)
     if database and not fine and engine == "auto":
         Z = _database._lookup(P, n, "local", factored, verbose)
@@ -314,8 +317,9 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
 
     INPUT:
 
-    - ``P`` -- a finite Sage poset (a forest poset for the modular engine)
-    - ``n`` -- a non-negative integer
+    - ``P`` -- a finite graphical forest poset: a Sage poset whose Hasse
+      diagram is a forest
+    - ``n`` -- a positive integer
     %s
     - ``database`` -- True (default): if an IdThick database is found (see
       ``set_database``) and stores this coarse function, read it from there
@@ -327,11 +331,13 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
 
     EXAMPLES::
 
-        sage: from IdThick import topological_zeta_function, tree_poset
+        sage: from idthick import topological_zeta_function, tree_poset
         sage: Z = topological_zeta_function(tree_poset(3, 0), 2)
         sage: Z.parent()
         Fraction Field of Univariate Polynomial Ring in s over Integer Ring
     """
+    _check_forest(P)
+    n = _positive_n(n)
     _database._check_flag(database)
     if database and not fine and engine == "auto":
         Z = _database._lookup(P, n, "topological", factored, verbose)
@@ -353,8 +359,9 @@ def forest_P_Igusa(P, n, fine=True, engine="auto", threads=None, seed=None,
 
     INPUT:
 
-    - ``P`` -- a finite Sage poset
-    - ``n`` -- a non-negative integer
+    - ``P`` -- a finite graphical forest poset: a Sage poset whose Hasse
+      diagram is a forest
+    - ``n`` -- a positive integer
     %s
     OUTPUT: an element of the fraction field of Q[Y, T] (coarse) or of
     Q[Y, T_v : v in L] (fine).
@@ -366,6 +373,8 @@ def forest_P_Igusa(P, n, fine=True, engine="auto", threads=None, seed=None,
         sage: Z.parent()
         Fraction Field of Multivariate Polynomial Ring in Y, T over Rational Field
     """
+    _check_forest(P)
+    n = _positive_n(n)
     sub = None if fine else "coarse"
     return _padic(P, n, sub, verbose=verbose, engine=engine, threads=threads,
                   seed=seed, factored=factored)
@@ -377,19 +386,22 @@ def reduced_zeta_function(P, n, fine=False, engine="auto", threads=None, seed=No
 
     INPUT:
 
-    - ``P`` -- a finite Sage poset (a forest poset for the modular engine)
-    - ``n`` -- a non-negative integer
+    - ``P`` -- a finite graphical forest poset: a Sage poset whose Hasse
+      diagram is a forest
+    - ``n`` -- a positive integer
     %s
     OUTPUT: an element of the fraction field of Q[t] (coarse) or of
     Q[t_x : x in P] (fine).
 
     EXAMPLES::
 
-        sage: from IdThick import reduced_zeta_function, tree_poset
+        sage: from idthick import reduced_zeta_function, tree_poset
         sage: Z = reduced_zeta_function(tree_poset(3, 0), 2)
         sage: Z.parent()
         Fraction Field of Univariate Polynomial Ring in t over Rational Field
     """
+    _check_forest(P)
+    n = _positive_n(n)
     sub = "fine-reduced" if fine else "reduced"
     return _padic(P, n, sub, verbose=verbose, engine=engine, threads=threads,
                   seed=seed, factored=factored)

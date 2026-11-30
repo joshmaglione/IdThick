@@ -1,14 +1,16 @@
 """Low-level poset helpers shared by the rest of the package.
 
 ``_poset_from_arcs`` builds a poset from its Hasse diagram, ``_cover_arcs``
-reads the Hasse diagram of a poset as position pairs, and ``_in_out_sets``
+reads the Hasse diagram of a poset as position pairs, ``_check_forest``
+checks that it is a forest, ``_positive_n`` that n is a positive integer,
+and ``_in_out_sets``
 gives the (D, N^-, N^+) decomposition of a forest (one root per component,
 and the edges pointing towards and away from the roots) that the zeta
 functions run on; ``_gap_factors`` turns it into the q-binomial factors of a
 gap.
 """
 
-from sage.all import Poset
+from sage.all import Poset, ZZ
 
 
 def _poset_from_arcs(arcs, m):
@@ -21,6 +23,21 @@ def _cover_arcs(P):
     P-partition v satisfies v[a] >= v[b]. Positions index P._elements."""
     index = {x: i for i, x in enumerate(P._elements)}
     return tuple(sorted((index[x], index[y]) for x, y in P.cover_relations()))
+
+
+def _positive_n(n):
+    """n as a Python int; raise ValueError unless n is a positive integer."""
+    if n not in ZZ or n < 1:
+        raise ValueError("n must be a positive integer, not %r" % (n,))
+    return int(n)
+
+
+def _check_forest(P):
+    """Raise ValueError unless P is a graphical forest poset, that is, its
+    Hasse diagram is a forest."""
+    if not P.hasse_diagram().to_undirected().is_forest():
+        raise ValueError("not a graphical forest poset: its Hasse diagram "
+                         "is not a forest")
 
 
 def _in_out_sets(P_or_arcs, m=None):
@@ -62,8 +79,6 @@ def _in_out_sets(P_or_arcs, m=None):
                     seen[c] = True
                     Nm.append((u, c))
                     stack.append(c)
-    if len(D) + len(Nm) + len(Np) != m:
-        raise ValueError("the Hasse diagram is not a forest")
     return D, Nm, Np
 
 

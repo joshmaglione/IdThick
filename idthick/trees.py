@@ -1,8 +1,9 @@
-"""Tree posets: the labelled tree posets P_{m,idx}, and families of trees.
+"""Graphical tree posets: the labelled graphical tree posets P_{m,idx}, and
+families of trees.
 
-A tree poset is a poset whose Hasse diagram is a tree. Each one on m elements
-is identified by the arc tuple of its Hasse diagram after Sage's canonical
-relabelling (``canonical_label(algorithm="sage")``), and sorting those keys
+A graphical tree poset is a poset whose Hasse diagram is a tree. Each one on
+m elements is identified by the arc tuple of its Hasse diagram after Sage's
+canonical relabelling (``canonical_label(algorithm="sage")``), and sorting those keys
 fixes idx: ``tree_poset(m, idx)`` is P_{m,idx}, the labelling used in the
 database and the papers, and ``tree_index(P)`` inverts it.
 
@@ -15,8 +16,8 @@ m <= 13 the result is checked against the published list (a hash), since the
 labels depend on Sage's canonical labelling.
 
 ``star_poset``, ``binary_tree_poset`` and ``kary_tree_poset`` build star and
-complete tree posets on 0, 1, ..., with the root 0 at the bottom. Sage already
-covers the rest: ``posets.ChainPoset(n)`` is the path, ``posets.UpDownPoset(n)``
+complete graphical tree posets on 0, 1, ..., with the root 0 at the bottom.
+Sage already covers the rest: ``posets.ChainPoset(n)`` is the path, ``posets.UpDownPoset(n)``
 the zigzag 0 < 1 > 2 < 3 ..., and ``P.dual()`` reverses any of them (a star
 with its centre on top, a tree with its root on top).
 """
@@ -167,15 +168,16 @@ def _keys_digest(keys):
 
 @lru_cache(maxsize=None)
 def _all_keys(m):
-    """Sorted tuple of canonical arc tuples, one per tree poset on m elements."""
+    """Sorted tuple of canonical arc tuples, one per graphical tree poset on m
+    elements."""
     found = set()
     for edges in _trees_for_m(m):
         found.update(_orientations(edges, m))
     keys = tuple(sorted(found))
     want = _KEY_SHA256.get(m)
     if want is not None and _keys_digest(keys) != want:
-        warnings.warn("this version of Sage labels the tree posets on %d elements "
-                      "differently from the published list, so tree_poset(%d, idx) "
+        warnings.warn("this version of Sage labels the graphical tree posets "
+                      "on %d elements differently from the published list, so tree_poset(%d, idx) "
                       "may not match P_{%d,idx} in the database; use "
                       "Database.poset(%d, idx) for the published posets" % (m, m, m, m))
     return keys
@@ -183,12 +185,13 @@ def _all_keys(m):
 
 # ------------------------------------------------------------ public API
 def tree_posets(m):
-    """Every tree poset on m elements, in label order: entry idx is P_{m,idx}."""
+    """Every graphical tree poset on m elements, in label order: entry idx is
+    P_{m,idx}."""
     return [_poset_from_arcs(k, m) for k in _all_keys(int(m))]
 
 
 def tree_poset(m, index):
-    """The index-th (0-based) tree poset on m elements, P_{m,index}.
+    """The index-th (0-based) graphical tree poset on m elements, P_{m,index}.
 
     EXAMPLES::
 
@@ -202,8 +205,8 @@ def tree_poset(m, index):
     """
     keys = _all_keys(int(m))
     if not 0 <= index < len(keys):
-        raise IndexError("there are %d tree posets on %d elements; index %r is out of range"
-                         % (len(keys), m, index))
+        raise IndexError("there are %d graphical tree posets on %d elements; "
+                         "index %r is out of range" % (len(keys), m, index))
     return _poset_from_arcs(keys[index], m)
 
 
@@ -213,13 +216,13 @@ def _form_index(m):
 
 
 def tree_index(P):
-    """idx such that tree_poset(m, idx) is isomorphic to the tree poset P on
-    m elements."""
+    """idx such that tree_poset(m, idx) is isomorphic to the graphical tree
+    poset P on m elements."""
+    if not P.hasse_diagram().to_undirected().is_tree():
+        raise ValueError("not a graphical tree poset: its Hasse diagram is "
+                         "not a tree")
     m = len(P)
-    try:
-        return _form_index(m)[_oriented_tree_form(_cover_arcs(P), m)]
-    except KeyError:
-        raise ValueError("not a tree poset: its Hasse diagram is not a tree") from None
+    return _form_index(m)[_oriented_tree_form(_cover_arcs(P), m)]
 
 
 def is_delta_chain(P, m=None):

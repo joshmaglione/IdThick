@@ -1,6 +1,69 @@
 # Rational functions
 
-The four rational functions all take a graphical tree poset $P$ and a positive integer $n$, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.
+The four rational functions all take a finite graphical forest poset $P$, that is, a poset whose Hasse diagram is a forest, and a positive integer $n$, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.
+
+
+## forest_P_Igusa
+
+We assume that $P$ is a graphical forest poset. We write $L(P, n)$ for the set of (bounded) $P$-partitions $P \to \{0,1, \dots, n\}$ which excludes the zero $P$-partition (see [`bounded_P_partitions`](posets.md#bounded_p_partitions)). 
+The **forest $P$-Igusa function** of degree $n$ is 
+
+\[
+	\mathrm{I}_{P, n}(Y, \bm{T}) = \sum_{C} \Phi_C(Y) \prod_{v\in C}\dfrac{T_v}{1 - T_v},
+\]
+
+where $C$ is a chain of $L(P, n)$ and $\Phi_C(Y)$ is a product of $Y$-binomial coefficients that count the number of points of a quiver Grassmannian upon $Y=q$.
+
+The `forest_P_Igusa` returns $\mathrm{I}_{P, n}\left(Y, \bm{T}\right)$, given arguments 
+
+- `P`: a finite graphical forest poset
+- `n`: a positive integer
+
+and keyword arguments 
+
+- `fine`: if `False`, then the rational function is bivariate with each $T_v = T$. The fine version is computed only by the `'flint'` engine. Default: `True`.
+- `engine`: `'auto'`, `'modular'` or `'flint'`. The modular engine handles the coarse versions only; `'auto'` uses it unless the computation is small, and uses `'flint'` otherwise. See [Engines](performance.md#engines). Default: `'auto'`.
+- `threads`: how many threads the modular engine uses. Default: `None`, meaning every core, or the environment variable `IDTHICK_THREADS`.
+- `seed`: makes the modular engine's random choices reproducible. Default: `None`.
+- `factored`: if true, return the numerator and a `Factorization` of the denominator, without multiplying the denominator out. This is much faster for large fine functions. Default: `False`.
+- `verbose`: if true, print the size of the computation, the engine used, and its progress. Default: `False`.
+
+#### Example (Coarse star poset)
+
+We compute the $P$-Igusa function of the star poset $P$ on five elements at $n = 1$.
+
+```python
+sage: P = it.star_poset(5)
+sage: I = it.forest_P_Igusa(P, 1, fine=False)
+sage: I.factor()
+(-1) * (T - 1)^-5 * (T + 1) * (T^2 + 10*T + 1)
+```
+
+In other words, the coarse forest $P$-Igusa function is 
+
+\[
+	\mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
+\]
+
+#### Example (Chain)
+
+The fine $P$-Igusa function of the chain poset $P$ on two elements at $n = 2$ has a variable for each non-zero $v \in L(P, 2)$; for example, `T21` corresponds to $v = (2, 1)$.
+
+```python
+sage: P = posets.ChainPoset(2)
+sage: I = it.forest_P_Igusa(P, 2)
+sage: I.parent().gens()
+(Y, T10, T11, T20, T21, T22)
+sage: I.numerator()
+Y^2*T10*T11*T21 - Y^2*T10*T21 + Y*T10*T11 + Y*T11*T20 + Y*T11*T21 - Y*T10 - Y*T11 + T11*T20 - Y*T21 - 1
+```
+
+This shows that the forest $P$-Igusa function for $P$ is 
+
+\[
+	\mathrm{I}_{P, 2}(Y, \bm{T}) = \dfrac{1 + YT_{10} + YT_{11} - T_{11}T_{20} + YT_{21} - YT_{10}T_{11} - YT_{11}T_{20} - YT_{11}T_{21} + Y^2T_{10}T_{21} - Y^2T_{10}T_{11}T_{21}}{(1 - T_{10})(1 - T_{11})(1 - T_{20})(1 - T_{21})(1 - T_{22})} . 
+\]
+
 
 ## local_zeta_function
 
@@ -18,7 +81,7 @@ where the sum runs over all finite-index subrepresentations $\Lambda'$ of $\Lamb
 
 The `local_zeta_function` returns $W_{\mathsf{Q}(P), n}\left(q, \left(t_x\right)_{x\in P}\right)$ given arguments 
 
-- `P`: a finite Sage poset; the modular engine needs a forest poset
+- `P`: a finite graphical forest poset
 - `n`: a positive integer
 
 and keyword arguments 
@@ -93,7 +156,7 @@ The (**fine**) **topological representation zeta function** $\mathrm{Z}_{\mathsf
 
 The `topological_zeta_function` returns $\mathrm{Z}_{\mathsf{Q}(P), n}\left(\left(s_x\right)_{x\in P}\right)$ given arguments 
 
-- `P`: a finite Sage poset; the modular engine needs a forest poset
+- `P`: a finite graphical forest poset
 - `n`: a positive integer
 
 and keyword arguments 
@@ -144,67 +207,6 @@ Therefore,
 	\mathrm{Z}_{\mathsf{Q}(P), 1}(\bm{s}) = \dfrac{1}{s_0(s_0 + s_1)(s_0+s_1+s_2)} . 
 \]
 
-## forest_P_Igusa
-
-We assume that $P$ is a graphical forest poset. We write $L(P, n)$ for the set of (bounded) $P$-partitions $P \to \{0,1, \dots, n\}$ which excludes the zero $P$-partition (see [`bounded_P_partitions`](posets.md#bounded_p_partitions)). 
-The **forest $P$-Igusa function** of degree $n$ is 
-
-\[
-	\mathrm{I}_{P, n}(Y, \bm{T}) = \sum_{C} \Phi_C(Y) \prod_{v\in C}\dfrac{T_v}{1 - T_v},
-\]
-
-where $C$ is a chain of $L(P, n)$ and $\Phi_C(Y)$ is a product of $Y$-binomial coefficients that count the number of points of a quiver Grassmannian upon $Y=q$.
-
-The `forest_P_Igusa` returns $\mathrm{I}_{P, n}\left(Y, \bm{T}\right)$, given arguments 
-
-- `P`: a finite Sage poset; the modular engine needs a forest poset
-- `n`: a positive integer
-
-and keyword arguments 
-
-- `fine`: if `False`, then the rational function is bivariate with each $T_v = T$. The fine version is computed only by the `'flint'` engine. Default: `True`.
-- `engine`: `'auto'`, `'modular'` or `'flint'`. The modular engine handles the coarse versions only; `'auto'` uses it unless the computation is small, and uses `'flint'` otherwise. See [Engines](performance.md#engines). Default: `'auto'`.
-- `threads`: how many threads the modular engine uses. Default: `None`, meaning every core, or the environment variable `IDTHICK_THREADS`.
-- `seed`: makes the modular engine's random choices reproducible. Default: `None`.
-- `factored`: if true, return the numerator and a `Factorization` of the denominator, without multiplying the denominator out. This is much faster for large fine functions. Default: `False`.
-- `verbose`: if true, print the size of the computation, the engine used, and its progress. Default: `False`.
-
-#### Example (Coarse star poset)
-
-We compute the $P$-Igusa function of the star poset $P$ on five elements at $n = 1$.
-
-```python
-sage: P = it.star_poset(5)
-sage: I = it.forest_P_Igusa(P, 1, fine=False)
-sage: I.factor()
-(-1) * (T - 1)^-5 * (T + 1) * (T^2 + 10*T + 1)
-```
-
-In other words, the coarse forest $P$-Igusa function is 
-
-\[
-	\mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
-\]
-
-#### Example (Chain)
-
-The fine $P$-Igusa function of the chain poset $P$ on two elements at $n = 2$ has a variable for each non-zero $v \in L(P, 2)$; for example, `T21` corresponds to $v = (2, 1)$.
-
-```python
-sage: P = posets.ChainPoset(2)
-sage: I = it.forest_P_Igusa(P, 2)
-sage: I.parent().gens()
-(Y, T10, T11, T20, T21, T22)
-sage: I.numerator()
-Y^2*T10*T11*T21 - Y^2*T10*T21 + Y*T10*T11 + Y*T11*T20 + Y*T11*T21 - Y*T10 - Y*T11 + T11*T20 - Y*T21 - 1
-```
-
-This shows that the forest $P$-Igusa function for $P$ is 
-
-\[
-	\mathrm{I}_{P, 2}(Y, \bm{T}) = \dfrac{1 + YT_{10} + YT_{11} - T_{11}T_{20} + YT_{21} - YT_{10}T_{11} - YT_{11}T_{20} - YT_{11}T_{21} + Y^2T_{10}T_{21} - Y^2T_{10}T_{11}T_{21}}{(1 - T_{10})(1 - T_{11})(1 - T_{20})(1 - T_{21})(1 - T_{22})} . 
-\]
-
 ## reduced_zeta_function
 
 Thanks to the strong uniformity of the local representation zeta function $\zeta_{\mathsf{Q}, n, \mathfrak{o}}(\bm{s})$, the associated (**fine**) **reduced zeta function** is given by
@@ -215,7 +217,7 @@ Thanks to the strong uniformity of the local representation zeta function $\zeta
 
 The `reduced_zeta_function` returns $\mathrm{R}_{\mathsf{Q}(P), n}(\bm{t})$ given arguments 
 
-- `P`: a finite Sage poset; the modular engine needs a forest poset
+- `P`: a finite graphical forest poset
 - `n`: a positive integer
 
 and keyword arguments 

@@ -17,7 +17,7 @@ from functools import lru_cache, wraps
 import numpy as np
 
 from . import _kernel
-from ._posets import _cover_arcs, _gap_factors, _in_out_sets
+from ._posets import _cover_arcs, _gap_factors, _in_out_sets, _positive_n
 
 __all__ = ["bounded_P_partitions",
            "clear_cache"]
@@ -76,9 +76,9 @@ def _lattice_tuples(m, covers, n, lattice):
 
 
 def bounded_P_partitions(P, n, lattice=False):
-    """The P-partitions of P bounded by n: the tuples v with entries in
-    {0, ..., n}, indexed like ``list(P)``, with v[x] >= v[y] for every cover
-    x < y of P.
+    """The P-partitions of P bounded by the positive integer n: the tuples v
+    with entries in {0, ..., n}, indexed like ``list(P)``, with v[x] >= v[y]
+    for every cover x < y of P.
 
     A sorted list. Unless ``lattice`` is set, the all-zero and all-n tuples
     (the bottom and top of the lattice) are left out.
@@ -90,7 +90,7 @@ def bounded_P_partitions(P, n, lattice=False):
         sage: bounded_P_partitions(P, 2)
         [(1, 0), (1, 1), (2, 0), (2, 1)]
     """
-    return list(_lattice_tuples(len(P), _cover_arcs(P), int(n), bool(lattice)))
+    return list(_lattice_tuples(len(P), _cover_arcs(P), _positive_n(n), bool(lattice)))
 
 
 def clear_cache():

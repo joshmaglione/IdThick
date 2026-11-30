@@ -1,10 +1,10 @@
 """IdThick: representation zeta functions of forest quivers for SageMath.
 
-The local, topological, P-Igusa and reduced zeta functions of a poset P at n
-(coarse or fine), computed by a C kernel and modular reconstruction or by
-exact arithmetic; star and complete tree posets; the tree posets P_{m,idx};
-and read-only access to the database of precomputed invariants. Everything
-public is available from the top level.
+The local, topological, P-Igusa and reduced zeta functions of a poset P at n, 
+computed by a C kernel and modular reconstruction or by exact arithmetic; star 
+and complete graphical tree posets; the graphical tree posets P_{m,idx}; and 
+read-only access to the database of precomputed invariants. Everything public 
+is available from the top level.
 """
 
 from .zeta_functions import (local_zeta_function, topological_zeta_function,

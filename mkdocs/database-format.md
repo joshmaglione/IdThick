@@ -12,7 +12,7 @@ One row per stored entry, joining the tables below. This is what [`Database.rows
 
 | Column | Meaning |
 | --- | --- |
-| `m`, `idx` | the label of the tree poset $P_{m,\mathrm{idx}}$ |
+| `m`, `idx` | the label of the graphical tree poset $P_{m,\mathrm{idx}}$ |
 | `n` | the value of $n$ |
 | `kind` | `'local'` or `'topological'` |
 | `fn_id` | the id of the function; shared by entries with the same function |
