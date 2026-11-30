@@ -151,7 +151,7 @@
 </code></pre>
 <p>or, from a clone of the repository, <code>sage -pip install .</code> in its top folder. The other dependencies (<code>numpy</code>, <code>python-flint</code>, and <code>zstandard</code> on Python versions before 3.14) are installed automatically.</p>
 <p>The C kernel is compiled the first time it is needed, which takes a few seconds; see <a href="performance/#the-c-kernel">Performance and configuration</a>.</p>
-<p>The databases are downloaded separately; see <a href="database/#getting-a-database">Database</a>.</p>
+<p>The database is downloaded separately; see <a href="database/#getting-a-database">Database</a>.</p>
 <h2 id="update">Update<a class="headerlink" href="#update" title="Permanent link">&para;</a></h2>
 <pre><code class="language-bash">sage -pip install --upgrade idthick
 </code></pre>
@@ -161,14 +161,14 @@
 <p>Two folders outside the package are left behind. Delete them by hand if you like:</p>
 <ul>
 <li><code>~/.cache/idthick</code>: the compiled C kernel (less than 1 MB in size);</li>
-<li><code>~/.sage/idthick</code>: downloaded database(s).</li>
+<li><code>~/.sage/idthick</code>: the downloaded database.</li>
 </ul>
 <h2 id="importing">Importing<a class="headerlink" href="#importing" title="Permanent link">&para;</a></h2>
 <pre><code class="language-python">import idthick as it
 </code></pre>
 <p>We will use the alias <code>it</code> throughout.</p>
 <h2 id="citing">Citing<a class="headerlink" href="#citing" title="Permanent link">&para;</a></h2>
-<p>If you use IdThick or its databases in your work, please cite the paper and the databases.</p></div>
+<p>If you use IdThick or its database in your work, please cite the paper and the database.</p></div>
             </div>
         </div>
 

@@ -27,7 +27,7 @@ or, from a clone of the repository, `sage -pip install .` in its top folder. The
 
 The C kernel is compiled the first time it is needed, which takes a few seconds; see [Performance and configuration](performance.md#the-c-kernel).
 
-The databases are downloaded separately; see [Database](database.md#getting-a-database).
+The database is downloaded separately; see [Database](database.md#getting-a-database).
 
 ## Update
 
@@ -44,7 +44,7 @@ sage -pip uninstall idthick
 Two folders outside the package are left behind. Delete them by hand if you like:
 
 - `~/.cache/idthick`: the compiled C kernel (less than 1 MB in size);
-- `~/.sage/idthick`: downloaded database(s).
+- `~/.sage/idthick`: the downloaded database.
 
 ## Importing
 
@@ -57,4 +57,4 @@ We will use the alias `it` throughout.
 
 ## Citing
 
-If you use IdThick or its databases in your work, please cite the paper and the databases.
+If you use IdThick or its database in your work, please cite the paper and the database.

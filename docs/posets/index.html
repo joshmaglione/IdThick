@@ -119,15 +119,15 @@
             
             <li class="nav-item" data-level="1"><a href="#graphical-tree-posets-and-their-labels" class="nav-link">Graphical tree posets and their labels</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-level="2"><a href="#tree_index" class="nav-link">tree_index</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-level="2"><a href="#tree_poset" class="nav-link">tree_poset</a>
               <ul class="nav flex-column">
               </ul>
             </li>
             <li class="nav-item" data-level="2"><a href="#tree_posets" class="nav-link">tree_posets</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-level="2"><a href="#tree_index" class="nav-link">tree_index</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -156,9 +156,9 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="posets">Posets<a class="headerlink" href="#posets" title="Permanent link">&para;</a></h1>
-<p>The rational functions take a finite graphical forest poset: a Sage poset whose Hasse diagram is a forest. This page covers the labelled graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> used by the databases, some families of trees, the <span class="arithmatex">$\delta$</span>-chain condition, and the bounded <span class="arithmatex">$P$</span>-partitions behind the computations. </p>
+<p>The rational functions take a finite graphical forest poset: a Sage poset whose Hasse diagram is a forest. This page covers the labelled graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> used by the database, some families of trees, the <span class="arithmatex">$\delta$</span>-chain condition, and the bounded <span class="arithmatex">$P$</span>-partitions behind the computations. </p>
 <h2 id="bounded_p_partitions">bounded_P_partitions<a class="headerlink" href="#bounded_p_partitions" title="Permanent link">&para;</a></h2>
-<p>For a finite poset <span class="arithmatex">$P$</span> and positive integer <span class="arithmatex">$n$</span>, the <strong>bounded <span class="arithmatex">$P$</span>-partitions</strong> <span class="arithmatex">$L(P, n)$</span> are the tuples <span class="arithmatex">$v$</span> with entries in <span class="arithmatex">$\{0, \dots, n\}$</span>, indexed like <code>list(P)</code>, with <span class="arithmatex">$v_x \geqslant v_y$</span> for every cover <span class="arithmatex">$x &lt; y$</span> of <span class="arithmatex">$P$</span>.</p>
+<p>For a finite poset <span class="arithmatex">$P$</span> and a positive integer <span class="arithmatex">$n$</span>, the <strong>bounded <span class="arithmatex">$P$</span>-partitions</strong> <span class="arithmatex">$L(P, n)$</span> are the non-zero tuples <span class="arithmatex">$v$</span> with entries in <span class="arithmatex">$\{0, \dots, n\}$</span>, indexed like <code>list(P)</code>, with <span class="arithmatex">$v_x \geqslant v_y$</span> for every cover <span class="arithmatex">$x &lt; y$</span> of <span class="arithmatex">$P$</span>.</p>
 <p>The <code>bounded_P_partitions</code> returns <span class="arithmatex">$L(P, n)$</span> as a sorted list, given arguments</p>
 <ul>
 <li><code>P</code>: a finite Sage poset</li>
@@ -197,7 +197,24 @@ sage: [it.is_delta_chain(Q) for Q in it.tree_posets(4)]
 </code></pre>
 <p>Among the graphical tree posets on four elements, only <span class="arithmatex">$P_{4,1}$</span> fails the condition.</p>
 <h1 id="graphical-tree-posets-and-their-labels">Graphical tree posets and their labels<a class="headerlink" href="#graphical-tree-posets-and-their-labels" title="Permanent link">&para;</a></h1>
-<p>A <strong>graphical tree</strong> (resp. <strong>forest</strong>) <strong>poset</strong> is a poset whose Hasse diagram is a tree (resp. forest). The graphical tree posets on <span class="arithmatex">$m$</span> elements are labelled <span class="arithmatex">$P_{m,0}, P_{m,1}, \dots$</span>; this is Sage's canonical labelling and is used in the databases.</p>
+<p>A <strong>graphical tree</strong> (resp. <strong>forest</strong>) <strong>poset</strong> is a poset whose Hasse diagram is a tree (resp. forest). The graphical tree posets on <span class="arithmatex">$m$</span> elements are labelled <span class="arithmatex">$P_{m,0}, P_{m,1}, \dots$</span>; this is Sage's canonical labelling and is used in the database.</p>
+<h2 id="tree_index">tree_index<a class="headerlink" href="#tree_index" title="Permanent link">&para;</a></h2>
+<p>The <code>tree_index</code> returns the label <code>idx</code> such that <span class="arithmatex">$P$</span> is isomorphic to <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, where <span class="arithmatex">$m$</span> is the number of elements of <span class="arithmatex">$P$</span>, given argument</p>
+<ul>
+<li><code>P</code>: a graphical tree poset</li>
+</ul>
+<p>The first time it is used for a given <span class="arithmatex">$m$</span>, it lists all graphical tree posets on <span class="arithmatex">$m$</span> elements. For posets in the database, <a href="../database/#index"><code>Database.index</code></a> finds the label without doing this.</p>
+<h4 id="example-labels">Example (Labels)<a class="headerlink" href="#example-labels" title="Permanent link">&para;</a></h4>
+<p>We recover the label of <span class="arithmatex">$P_{4,5}$</span>, and find the labels of its dual and of the star poset on four elements.</p>
+<pre><code class="language-python">sage: P = it.tree_poset(4, 5)
+sage: it.tree_index(P)
+5
+sage: it.tree_index(P.dual())
+7
+sage: it.tree_index(it.star_poset(4))
+0
+</code></pre>
+<p>So the dual of <span class="arithmatex">$P_{4,5}$</span> is <span class="arithmatex">$P_{4,7}$</span>, and the star poset on four elements is <span class="arithmatex">$P_{4,0}$</span>. (One could see this <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,1-2,2-3&amp;n=2&amp;k=local">here</a> as well.)</p>
 <h2 id="tree_poset">tree_poset<a class="headerlink" href="#tree_poset" title="Permanent link">&para;</a></h2>
 <p>The <code>tree_poset</code> returns <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, the graphical tree poset on <code>m</code> elements with label <code>index</code>, given arguments</p>
 <ul>
@@ -224,23 +241,6 @@ sage: P.cover_relations()
 sage: len(it.tree_posets(4))
 8
 </code></pre>
-<h2 id="tree_index">tree_index<a class="headerlink" href="#tree_index" title="Permanent link">&para;</a></h2>
-<p>The <code>tree_index</code> returns the label <code>idx</code> such that <span class="arithmatex">$P$</span> is isomorphic to <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, where <span class="arithmatex">$m$</span> is the number of elements of <span class="arithmatex">$P$</span>, given argument</p>
-<ul>
-<li><code>P</code>: a graphical tree poset</li>
-</ul>
-<p>The first time it is used for a given <span class="arithmatex">$m$</span>, it lists all graphical tree posets on <span class="arithmatex">$m$</span> elements.</p>
-<h4 id="example-labels">Example (Labels)<a class="headerlink" href="#example-labels" title="Permanent link">&para;</a></h4>
-<p>We recover the label of <span class="arithmatex">$P_{4,5}$</span>, and find the labels of its dual and of the star poset on four elements.</p>
-<pre><code class="language-python">sage: P = it.tree_poset(4, 5)
-sage: it.tree_index(P)
-5
-sage: it.tree_index(P.dual())
-7
-sage: it.tree_index(it.star_poset(4))
-0
-</code></pre>
-<p>So the dual of <span class="arithmatex">$P_{4,5}$</span> is <span class="arithmatex">$P_{4,7}$</span>, and the star poset on four elements is <span class="arithmatex">$P_{4,0}$</span>. (One could see this <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,1-2,2-3&amp;n=2&amp;k=local">here</a> as well.)</p>
 <h1 id="families-of-trees">Families of trees<a class="headerlink" href="#families-of-trees" title="Permanent link">&para;</a></h1>
 <p>IdThick builds stars and complete trees on the elements <span class="arithmatex">$0, 1, \dots$</span>, with the root <span class="arithmatex">$0$</span> at the bottom. Sage already has other common families or constructions:</p>
 <ul>
@@ -249,7 +249,7 @@ sage: it.tree_index(it.star_poset(4))
 <li><code>P.dual()</code>: any of them upside down, for example a star with its centre on top.</li>
 </ul>
 <h2 id="binary_tree_poset">binary_tree_poset<a class="headerlink" href="#binary_tree_poset" title="Permanent link">&para;</a></h2>
-<p>The complete binary tree of height <span class="arithmatex">$h$</span> is the rank-<span class="arithmatex">$h$</span> poset with <span class="arithmatex">$2^{h+1} - 1$</span> elements where the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$2i+1$</span> and <span class="arithmatex">$2i+2$</span>. The <code>binary_tree_poset</code> returns the complete binary tree of height <span class="arithmatex">$h$</span> given</p>
+<p>The complete binary tree of height <span class="arithmatex">$h$</span> is the rank-<span class="arithmatex">$h$</span> poset with <span class="arithmatex">$2^{h+1} - 1$</span> elements where the root <span class="arithmatex">$0$</span> is at the bottom and <span class="arithmatex">$i$</span> is covered by <span class="arithmatex">$2i+1$</span> and <span class="arithmatex">$2i+2$</span>. The <code>binary_tree_poset</code> returns the complete binary tree of height <span class="arithmatex">$h$</span>, given argument</p>
 <ul>
 <li><code>height</code>: the height <span class="arithmatex">$h$</span></li>
 </ul>
@@ -272,8 +272,8 @@ sage: len(B), B.cover_relations()
 </code></pre>
 <p>This is the star poset on four elements.</p>
 <h2 id="star_poset">star_poset<a class="headerlink" href="#star_poset" title="Permanent link">&para;</a></h2>
-<p>The star poset on <span class="arithmatex">$n$</span> elements <span class="arithmatex">$\{0,1,\dots, n-1\}$</span> is the poset where <span class="arithmatex">$0$</span> is covered by each <span class="arithmatex">$1, \dots, n-1$</span> and each positive, distinct <span class="arithmatex">$i$</span> and <span class="arithmatex">$j$</span> are incomparable. 
-The <code>star_poset</code> returns the star poset on <span class="arithmatex">$n$</span> elements given</p>
+<p>The star poset on <span class="arithmatex">$n$</span> elements <span class="arithmatex">$\{0,1,\dots, n-1\}$</span> is the poset where <span class="arithmatex">$0$</span> is covered by each of <span class="arithmatex">$1, \dots, n-1$</span>, and distinct positive <span class="arithmatex">$i$</span> and <span class="arithmatex">$j$</span> are incomparable.
+The <code>star_poset</code> returns the star poset on <span class="arithmatex">$n$</span> elements, given argument</p>
 <ul>
 <li><code>n</code>: the number of elements</li>
 </ul>

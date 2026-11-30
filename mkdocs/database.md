@@ -1,13 +1,11 @@
 # Database
 
-IdThick's databases hold precomputed coarse local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). They have two uses:
+IdThick's database holds precomputed coarse local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). It has two uses:
 
 - **Speed.** When a database is available, `local_zeta_function` and `topological_zeta_function` read a stored function instead of computing it, which takes milliseconds.
 - **Exploration.** The data can be searched for patterns and used to test conjectures; see [Exploring the database](database-tutorial.md).
 
-There are two databases: the full one, with every computed function, and a smaller lite one. <!-- TODO: what the lite database holds -->
-
-## What the full database holds
+## What the database holds
 
 Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all graphical tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of graphical tree posets on $m$ elements, and $n$ runs across from 1 to 10. This is how [`.print_coverage`](#print_coverage) shows a database.
 
@@ -31,26 +29,25 @@ Every graphical tree poset with at most 13 elements is stored (2,899,885 posets)
 
 ## Getting a database
 
-The databases will be published on Zenodo. `download_database` fetches one and puts it where IdThick looks for it; a database you already have can be used from anywhere with [`set_database`](#set_database).
+The database, `IdThick.db`, will be published on Zenodo. `download_database` fetches it and puts it where IdThick looks for it; a database file you already have can be used from anywhere with [`set_database`](#set_database).
 
 ## download_database
 
-The `download_database` downloads the lite or full database from Zenodo and returns the path of the file, given keyword arguments
+The `download_database` downloads the database from Zenodo and returns the path of the file, given keyword argument
 
-- `which`: `'lite'` or `'full'`. Default: `'lite'`.
 - `folder`: where to save it. Default: `None`, meaning the data folder `~/.sage/idthick` (more precisely `$DOT_SAGE/idthick`), where the zeta functions and `Database()` look. If you save it anywhere else, point to it with [`set_database`](#set_database) or the environment variable `IDTHICK_DB`.
 
 !!! note
-    The databases are not published yet. <!-- TODO: remove once they are on Zenodo -->
+    The database is not published yet. <!-- TODO: remove once it is on Zenodo -->
 
 The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.
 
-#### Example (Lite database)
+#### Example (Downloading)
 
-We download the lite database into the data folder.
+We download the database into the data folder.
 
 ```python
-sage: it.download_database("lite")
+sage: it.download_database()
 ```
 
 ## Which database is used
@@ -59,7 +56,7 @@ The zeta functions, and `Database()` with no argument, use the first of:
 
 1. the file chosen with `set_database`;
 2. the environment variable `IDTHICK_DB`;
-3. `IdThick-full.db`, then `IdThick-lite.db`, in `~/.sage/idthick`.
+3. `IdThick.db` in `~/.sage/idthick`.
 
 A poset is matched by the canonical form of its Hasse diagram, so it is found under any labelling. A stored function is exactly what a computation would return. Anything not stored is computed as usual.
 
@@ -84,13 +81,13 @@ sage: it.set_database(None)
 
 The `database_info` returns a dict saying which database lookups use and what it holds: its path (`None` if there is none), where IdThick searched, its release, build date and source, the largest $m$ it covers, and its numbers of entries and distinct functions.
 
-#### Example (Full database)
+#### Example (The database in use)
 
-We look at the database in use, here the full one.
+We look at the database in use.
 
 ```python
 sage: it.database_info()
-{'path': '/Users/you/.sage/idthick/IdThick-full.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick-full.db and IdThick-lite.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
+{'path': '/Users/you/.sage/idthick/IdThick.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
 ```
 
 ## Database
@@ -99,7 +96,7 @@ The `Database` opens a database for reading, given argument
 
 - `path`: the database file. Default: `None`, meaning the file the zeta functions use (see [Which database is used](#which-database-is-used)). If lookups are turned off, it still opens `IDTHICK_DB` or the file in `~/.sage/idthick`.
 
-Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the full database is quick to use. The file is opened read-only and never changed.
+Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the whole database is quick to use. The file is opened read-only and never changed.
 
 Two keyword arguments recur below:
 
@@ -149,6 +146,27 @@ We read the Hasse diagram of $P_{4,5}$.
 sage: db.arcs(4, 5)
 ((0, 3), (1, 3), (3, 2))
 ```
+
+## .index
+
+The `.index` method returns the label `idx` such that $P$ is isomorphic to $P_{m,\mathrm{idx}}$, where $m$ is the number of elements of $P$, given argument
+
+- `P`: a graphical tree poset
+
+It finds $P$ by the canonical form of its Hasse diagram, as the lookups of the zeta functions do, so unlike [`tree_index`](posets.md#tree_index) it does not first list all graphical tree posets on $m$ elements. It raises `ValueError` if $P$ is not a graphical tree poset, and `KeyError` if the database has no posets on $m$ elements.
+
+#### Example (Labels)
+
+We find the labels of the dual of $P_{4,5}$ and of the chain on twelve elements.
+
+```python
+sage: db.index(db.poset(4, 5).dual())
+7
+sage: db.index(posets.ChainPoset(12))
+491488
+```
+
+So the dual of $P_{4,5}$ is $P_{4,7}$, and the chain on twelve elements is $P_{12,491488}$. Both answers are immediate, whereas `tree_index` would first spend about a minute listing the 492,180 graphical tree posets on twelve elements.
 
 ## .invariant
 
@@ -216,7 +234,7 @@ So it has a pole of order $4$ at $s = 0$, simple poles at $s = 1/4$ and $s = 1/3
 
 ## .record
 
-The `.record` method returns everything stored about one entry as a dict: the label, `n` and `kind`; the function's id, fingerprint and degrees; the sign of its functional equation (`None` if it has none); and how it was computed (engine, threads, time, date, CPU and code version). It is given arguments
+The `.record` method returns everything stored about one entry as a dict: the label, `n` and `kind`; the function's id, fingerprint and degrees; the sign of its functional equation (`None` if it has none); and how it was computed (engine, threads, time, date and CPU). It is given arguments
 
 - `m`: the number of elements
 - `idx`: the label
@@ -234,7 +252,7 @@ We look at the record of the local zeta function of $P_{4,5}$ at $n = 2$.
 
 ```python
 sage: db.record(4, 5, 2)
-{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2', 'code': 'IdThickFast-aebef6813bf4 (git 3b15058)'}
+{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2'}
 ```
 
 ## .rows
@@ -261,7 +279,7 @@ sage: sum(1 for r in db.rows(kind="topological", m=6, n=2))
 
 ## .coverage
 
-The `.coverage` method returns what is stored, as a dict `{(kind, m, n): (entries stored, graphical tree posets on m elements)}`. In the full database the two numbers are equal wherever anything is stored.
+The `.coverage` method returns what is stored, as a dict `{(kind, m, n): (entries stored, graphical tree posets on m elements)}`. In `IdThick.db` the two numbers are equal wherever anything is stored.
 
 #### Example (Four elements)
 
@@ -281,13 +299,13 @@ The `.print_coverage` method prints what is stored as a grid: $m$ down the side,
 
 - `layout`: `'dense'` (one run of glyphs per kind, the narrowest), `'split'` (two spaced-out grids side by side) or `'paired'` (both kinds in one two-character cell). Default: `'dense'`.
 
-#### Example (Full database)
+#### Example (The whole database)
 
-We print what the full database holds.
+We print what the database holds.
 
 ```python
 sage: db.print_coverage()
-coverage  /Users/you/.sage/idthick/IdThick-full.db  (release 1.0)
+coverage  /Users/you/.sage/idthick/IdThick.db  (release 1.0)
 █ 100  ▓ 67-99  ▒ 34-66  ░ 1-33  · none
 columns are n = 1..10, left to right
 

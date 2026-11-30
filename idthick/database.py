@@ -1,8 +1,8 @@
 """Read-only access to an IdThick database.
 
 The database (SQLite) holds the coarse local and topological zeta functions
-of graphical tree posets P_{m,idx}, each with the time, machine and code
-version it was computed with:
+of graphical tree posets P_{m,idx}, each with the time and machine of its
+computation:
 
     posets      (poset_id, m, idx, arcs)            graphical tree posets P_{m,idx}
     functions   (fn_id, kind, num, den, ...)        distinct rational functions
@@ -26,7 +26,7 @@ Phi_1(q^a t^b)^e is a pole at s = a/b of order e (t = q^-s), and likewise
 (b s - a)^e and s^K.
 
     sage: from idthick import Database, download_database
-    sage: download_database("lite")                       # doctest: +SKIP
+    sage: download_database()                             # doctest: +SKIP
     sage: db = Database()                                 # doctest: +SKIP
     sage: db.invariant(10, 24316, 2)                      # doctest: +SKIP
     sage: db.invariant(10, 24316, 2, kind="topological")  # doctest: +SKIP
@@ -44,9 +44,8 @@ found, in this order, from
 
 1. ``set_database(path)`` (``set_database(False)`` turns lookups off);
 2. the environment variable IDTHICK_DB;
-3. ``IdThick-full.db``, then ``IdThick-lite.db``, in the data folder
-   ``$DOT_SAGE/idthick`` (usually ``~/.sage/idthick``), which is where
-   ``download_database`` saves them.
+3. ``IdThick.db`` in the data folder ``$DOT_SAGE/idthick`` (usually
+   ``~/.sage/idthick``), which is where ``download_database`` saves it.
 
 ``Database()`` with no path opens the same file (or, if lookups are turned
 off, the one 2. or 3. would give).
@@ -256,18 +255,17 @@ class Database(object):
 
     ``path`` is the database file. By default it is the one the zeta
     functions read from: the file given to ``set_database``, else the
-    environment variable IDTHICK_DB, else IdThick-full.db or IdThick-lite.db
-    in the data folder ($DOT_SAGE/idthick, usually ~/.sage/idthick), which is
-    where ``download_database`` puts them. The file is opened read-only and is
+    environment variable IDTHICK_DB, else IdThick.db in the data folder
+    ($DOT_SAGE/idthick, usually ~/.sage/idthick), which is where
+    ``download_database`` puts it. The file is opened read-only and is
     never changed.
     """
 
     def __init__(self, path=None, check_same_thread=True):
         path = path or _chosen or _default_database()
         if not path:
-            raise FileNotFoundError("no IdThick database found: download one with "
-                                    "download_database('lite') or download_database('full'), "
-                                    "or give its path")
+            raise FileNotFoundError("no IdThick database found: download it with "
+                                    "download_database(), or give its path")
         if not os.path.exists(path):
             raise FileNotFoundError("no database at %s" % path)
         self.path = path
@@ -303,6 +301,25 @@ class Database(object):
     def poset(self, m, idx):
         """P_{m,idx} as a Sage poset, as stored."""
         return _poset_from_arcs(self.arcs(m, idx), m)
+
+    def index(self, P):
+        """The label idx with P isomorphic to P_{m,idx}, m = len(P).
+
+        P is found by the canonical form of its Hasse diagram, as the zeta
+        functions' lookups find it, so unlike tree_index this does not list
+        the graphical tree posets on m elements. Raises ValueError if P is
+        not a graphical tree poset, and KeyError if the database has no
+        posets with m elements."""
+        if not P.hasse_diagram().to_undirected().is_tree():
+            raise ValueError("not a graphical tree poset: its Hasse diagram is "
+                             "not a tree")
+        m = len(P)
+        arcs = json.dumps([[int(a), int(b)] for a, b in _canonical_arcs(_cover_arcs(P), m)])
+        row = self.conn.execute("SELECT idx FROM posets WHERE m = ? AND arcs = ?",
+                                (m, arcs)).fetchone()
+        if row is None:
+            raise KeyError("no graphical tree poset with %d elements in the database" % m)
+        return row[0]
 
     def _fn(self, m, idx, n, kind):
         row = self.conn.execute(
@@ -353,7 +370,7 @@ class Database(object):
 
     def record(self, m, idx, n, kind="local"):
         """Everything stored about the invariant of P_{m,idx} at n: degrees,
-        fingerprint, functional equation, time, threads, machine, code."""
+        fingerprint, functional equation, time, threads, machine."""
         cur = self.conn.execute(
             "SELECT * FROM rows WHERE m = ? AND idx = ? AND n = ? AND kind = ?",
             (int(m), int(idx), int(n), _KIND_NAMES[_kind(kind)]))
@@ -384,8 +401,7 @@ class Database(object):
             yield dict(zip(cols, row))
 
     def coverage(self):
-        """{(kind, m, n): (rows stored, graphical tree posets on m elements)}.
-        A lite database stores some rows of a cell, the full one every row."""
+        """{(kind, m, n): (rows stored, graphical tree posets on m elements)}."""
         tot = dict(self.conn.execute("SELECT m, count(*) FROM posets GROUP BY m"))
         tot.update(_TREE_POSET_COUNTS)
         return {(_KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
@@ -532,14 +548,14 @@ def _to_flint(N, D, kind):
 
 
 # ------------------------------------------------------------------ lookups
-_DATABASE_FILES = ("IdThick-full.db", "IdThick-lite.db")
+_DATABASE_FILE = "IdThick.db"
 _chosen = None          # set_database: None = find one, False = off, or a path
 _open = {}              # (path, pid) -> (Database, largest m)
 
 
 def _data_folder():
-    """The folder searched for IdThick-full.db and IdThick-lite.db:
-    $DOT_SAGE/idthick, usually ~/.sage/idthick."""
+    """The folder searched for IdThick.db: $DOT_SAGE/idthick, usually
+    ~/.sage/idthick."""
     dot = os.environ.get("DOT_SAGE")
     if not dot:
         try:
@@ -570,15 +586,12 @@ def _find_database():
 
 
 def _default_database():
-    """IDTHICK_DB, else the first of _DATABASE_FILES in the data folder, or None."""
+    """IDTHICK_DB, else IdThick.db in the data folder if it is there, or None."""
     env = os.environ.get("IDTHICK_DB")
     if env:
         return env
-    for name in _DATABASE_FILES:
-        path = os.path.join(_data_folder(), name)
-        if os.path.exists(path):
-            return path
-    return None
+    path = os.path.join(_data_folder(), _DATABASE_FILE)
+    return path if os.path.exists(path) else None
 
 
 def _get(path):
@@ -597,8 +610,8 @@ def database_info():
     """Which database lookups use and what it holds, as a dict (path None if
     there is none)."""
     path = _find_database()
-    info = {"path": path, "searched": "set_database(), IDTHICK_DB, then %s and %s in %s"
-            % (_DATABASE_FILES + (_data_folder(),))}
+    info = {"path": path, "searched": "set_database(), IDTHICK_DB, then %s in %s"
+            % (_DATABASE_FILE, _data_folder())}
     if path is None:
         return info
     db, mmax = _get(path)
@@ -611,15 +624,15 @@ def database_info():
 
 
 # ---------------------------------------------------------------- download
-# The Zenodo record holding IdThick-full.db and IdThick-lite.db: its number,
-# as in https://zenodo.org/records/<number>. None until they are published.
+# The Zenodo record holding IdThick.db: its number, as in
+# https://zenodo.org/records/<number>. None until it is published.
 _ZENODO_RECORD = None
 _ZENODO_FILES = "https://zenodo.org/api/records/%s/files"
 
 
-def download_database(which="lite", folder=None):
-    """Download the 'lite' or 'full' IdThick database from Zenodo and return
-    the path of the file.
+def download_database(folder=None):
+    """Download the IdThick database from Zenodo and return the path of the
+    file.
 
     It is saved in ``folder``, by default the data folder ($DOT_SAGE/idthick,
     usually ~/.sage/idthick), where the zeta functions and ``Database()`` find
@@ -628,11 +641,9 @@ def download_database(which="lite", folder=None):
     and the file appears only once it is complete. A file that is already
     there is not downloaded again.
     """
-    if which not in ("lite", "full"):
-        raise ValueError("which must be 'lite' or 'full'")
     if _ZENODO_RECORD is None:
-        raise RuntimeError("the IdThick databases are not published yet")
-    name = "IdThick-%s.db" % which
+        raise RuntimeError("the IdThick database is not published yet")
+    name = _DATABASE_FILE
     folder = _data_folder() if folder is None else os.fspath(folder)
     path = os.path.join(folder, name)
     if os.path.exists(path):

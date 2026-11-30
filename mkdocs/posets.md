@@ -1,12 +1,12 @@
 # Posets
 
-The rational functions take a finite graphical forest poset: a Sage poset whose Hasse diagram is a forest. This page covers the labelled graphical tree posets $P_{m,\mathrm{idx}}$ used by the databases, some families of trees, the $\delta$-chain condition, and the bounded $P$-partitions behind the computations. 
+The rational functions take a finite graphical forest poset: a Sage poset whose Hasse diagram is a forest. This page covers the labelled graphical tree posets $P_{m,\mathrm{idx}}$ used by the database, some families of trees, the $\delta$-chain condition, and the bounded $P$-partitions behind the computations. 
 
 
 
 ## bounded_P_partitions
 
-For a finite poset $P$ and positive integer $n$, the **bounded $P$-partitions** $L(P, n)$ are the tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \geqslant v_y$ for every cover $x < y$ of $P$.
+For a finite poset $P$ and a positive integer $n$, the **bounded $P$-partitions** $L(P, n)$ are the non-zero tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \geqslant v_y$ for every cover $x < y$ of $P$.
 
 The `bounded_P_partitions` returns $L(P, n)$ as a sorted list, given arguments
 
@@ -65,7 +65,33 @@ Among the graphical tree posets on four elements, only $P_{4,1}$ fails the condi
 
 # Graphical tree posets and their labels
 
-A **graphical tree** (resp. **forest**) **poset** is a poset whose Hasse diagram is a tree (resp. forest). The graphical tree posets on $m$ elements are labelled $P_{m,0}, P_{m,1}, \dots$; this is Sage's canonical labelling and is used in the databases.
+A **graphical tree** (resp. **forest**) **poset** is a poset whose Hasse diagram is a tree (resp. forest). The graphical tree posets on $m$ elements are labelled $P_{m,0}, P_{m,1}, \dots$; this is Sage's canonical labelling and is used in the database.
+
+
+## tree_index
+
+The `tree_index` returns the label `idx` such that $P$ is isomorphic to $P_{m,\mathrm{idx}}$, where $m$ is the number of elements of $P$, given argument
+
+- `P`: a graphical tree poset
+
+The first time it is used for a given $m$, it lists all graphical tree posets on $m$ elements. For posets in the database, [`Database.index`](database.md#index) finds the label without doing this.
+
+#### Example (Labels)
+
+We recover the label of $P_{4,5}$, and find the labels of its dual and of the star poset on four elements.
+
+```python
+sage: P = it.tree_poset(4, 5)
+sage: it.tree_index(P)
+5
+sage: it.tree_index(P.dual())
+7
+sage: it.tree_index(it.star_poset(4))
+0
+```
+
+So the dual of $P_{4,5}$ is $P_{4,7}$, and the star poset on four elements is $P_{4,0}$. (One could see this [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,1-2,2-3&n=2&k=local) as well.)
+
 
 ## tree_poset
 
@@ -104,30 +130,6 @@ sage: len(it.tree_posets(4))
 8
 ```
 
-## tree_index
-
-The `tree_index` returns the label `idx` such that $P$ is isomorphic to $P_{m,\mathrm{idx}}$, where $m$ is the number of elements of $P$, given argument
-
-- `P`: a graphical tree poset
-
-The first time it is used for a given $m$, it lists all graphical tree posets on $m$ elements.
-
-#### Example (Labels)
-
-We recover the label of $P_{4,5}$, and find the labels of its dual and of the star poset on four elements.
-
-```python
-sage: P = it.tree_poset(4, 5)
-sage: it.tree_index(P)
-5
-sage: it.tree_index(P.dual())
-7
-sage: it.tree_index(it.star_poset(4))
-0
-```
-
-So the dual of $P_{4,5}$ is $P_{4,7}$, and the star poset on four elements is $P_{4,0}$. (One could see this [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,1-2,2-3&n=2&k=local) as well.)
-
 
 
 # Families of trees
@@ -141,7 +143,7 @@ IdThick builds stars and complete trees on the elements $0, 1, \dots$, with the 
 
 ## binary_tree_poset
 
-The complete binary tree of height $h$ is the rank-$h$ poset with $2^{h+1} - 1$ elements where the root $0$ is at the bottom and $i$ is covered by $2i+1$ and $2i+2$. The `binary_tree_poset` returns the complete binary tree of height $h$ given
+The complete binary tree of height $h$ is the rank-$h$ poset with $2^{h+1} - 1$ elements where the root $0$ is at the bottom and $i$ is covered by $2i+1$ and $2i+2$. The `binary_tree_poset` returns the complete binary tree of height $h$, given argument
 
 - `height`: the height $h$
 
@@ -176,8 +178,8 @@ This is the star poset on four elements.
 
 ## star_poset
 
-The star poset on $n$ elements $\{0,1,\dots, n-1\}$ is the poset where $0$ is covered by each $1, \dots, n-1$ and each positive, distinct $i$ and $j$ are incomparable. 
-The `star_poset` returns the star poset on $n$ elements given
+The star poset on $n$ elements $\{0,1,\dots, n-1\}$ is the poset where $0$ is covered by each of $1, \dots, n-1$, and distinct positive $i$ and $j$ are incomparable.
+The `star_poset` returns the star poset on $n$ elements, given argument
 
 - `n`: the number of elements
 

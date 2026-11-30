@@ -4,7 +4,7 @@
 
 Two engines compute the rational functions; the `engine` option of each [rational function](rational-functions.md) chooses between them.
 
-- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only (i.e. `fine = False`). Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
+- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only (i.e. `fine=False`). Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
 - **`'flint'`**: exact rational functions over FLINT, with denominators kept as products of known factors.
 
 With `engine='auto'` (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same rational function.
@@ -94,5 +94,5 @@ The C kernel is compiled with your C compiler the first time it is needed, and c
 | `IDTHICK_CACHE_MB` | the size of the computation cache, in megabytes (default 1024) |
 | `IDTHICK_BUILD_DIR` | where the compiled C kernel is kept |
 | `CC` | the C compiler used to build the kernel |
-| `DOT_SAGE` | Sage's own folder; databases are looked for in `$DOT_SAGE/idthick` |
+| `DOT_SAGE` | Sage's own folder; the database is looked for in `$DOT_SAGE/idthick` |
 | `XDG_CACHE_HOME` | the cache folder, if set, for the compiled kernel |

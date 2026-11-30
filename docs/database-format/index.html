@@ -130,7 +130,7 @@
 <p>The layout has a version number, <code>schema_version</code> in the <code>meta</code> table; this page describes version 2. IdThick reads only the version it was written for, and refuses other files with a message saying which version they are.</p>
 <h2 id="the-rows-view">The rows view<a class="headerlink" href="#the-rows-view" title="Permanent link">&para;</a></h2>
 <p>One row per stored entry, joining the tables below. This is what <a href="../database/#rows"><code>Database.rows</code></a> and <a href="../database/#record"><code>Database.record</code></a> return.</p>
-<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed, cpu and code -->
+<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed and cpu -->
 
 <table>
 <thead>
@@ -196,10 +196,6 @@
 <td><code>cpu_model</code></td>
 <td>the CPU it was computed on</td>
 </tr>
-<tr>
-<td><code>code</code></td>
-<td>the version of the code that computed it</td>
-</tr>
 </tbody>
 </table>
 <h2 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h2>
@@ -246,7 +242,7 @@
 <td>the function (see <code>functions</code>)</td>
 </tr>
 <tr>
-<td><code>engine</code>, <code>threads</code>, <code>elapsed</code>, <code>cpu</code>, <code>code</code></td>
+<td><code>engine</code>, <code>threads</code>, <code>elapsed</code>, <code>cpu</code></td>
 <td>as in the <code>rows</code> view</td>
 </tr>
 <tr>
@@ -309,7 +305,7 @@
 <h3 id="machines">machines<a class="headerlink" href="#machines" title="Permanent link">&para;</a></h3>
 <p>The machines the functions were computed on: operating system and release, architecture, CPU, number of cores, and the versions of Python, Sage and FLINT. The <code>hostname</code> column is empty.</p>
 <h3 id="meta">meta<a class="headerlink" href="#meta" title="Permanent link">&para;</a></h3>
-<p>Key–value pairs: <code>schema_version</code>, <code>release</code>, <code>release_built</code>, <code>release_source</code> (when known), <code>kinds</code>, <code>substitution</code> and <code>created_at</code>. <a href="../database/#database_info"><code>database_info</code></a> reports the release fields.</p>
+<p>Key–value pairs: <code>schema_version</code>, <code>release</code>, <code>release_built</code>, <code>release_source</code> (when known) and <code>kinds</code>. <a href="../database/#database_info"><code>database_info</code></a> reports the release fields.</p>
 <h2 id="how-functions-are-stored">How functions are stored<a class="headerlink" href="#how-functions-are-stored" title="Permanent link">&para;</a></h2>
 <p>Every function <span class="arithmatex">$Z = N/D$</span> is stored in canonical form: integer coefficients, no common integer factor, and a denominator with positive leading coefficient.</p>
 <ul>

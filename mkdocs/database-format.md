@@ -8,7 +8,7 @@ The layout has a version number, `schema_version` in the `meta` table; this page
 
 One row per stored entry, joining the tables below. This is what [`Database.rows`](database.md#rows) and [`Database.record`](database.md#record) return.
 
-<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed, cpu and code -->
+<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed and cpu -->
 
 | Column | Meaning |
 | --- | --- |
@@ -26,7 +26,6 @@ One row per stored entry, joining the tables below. This is what [`Database.rows
 | `elapsed`, `cpu` | the wall-clock and CPU time of the computation, in seconds |
 | `computed_at` | when it was computed (UTC) |
 | `cpu_model` | the CPU it was computed on |
-| `code` | the version of the code that computed it |
 
 ## Tables
 
@@ -48,7 +47,7 @@ One row per stored entry.
 | --- | --- |
 | `poset_id`, `n`, `kind` | the entry; together the primary key. `kind` is 0 for local and 1 for topological |
 | `fn_id` | the function (see `functions`) |
-| `engine`, `threads`, `elapsed`, `cpu`, `code` | as in the `rows` view |
+| `engine`, `threads`, `elapsed`, `cpu` | as in the `rows` view |
 | `computed_at` | when it was computed, in seconds since 1970 (UTC) |
 | `machine_id` | the machine (see `machines`) |
 
@@ -77,7 +76,7 @@ The machines the functions were computed on: operating system and release, archi
 
 ### meta
 
-Key–value pairs: `schema_version`, `release`, `release_built`, `release_source` (when known), `kinds`, `substitution` and `created_at`. [`database_info`](database.md#database_info) reports the release fields.
+Key–value pairs: `schema_version`, `release`, `release_built`, `release_source` (when known) and `kinds`. [`database_info`](database.md#database_info) reports the release fields.
 
 ## How functions are stored
 

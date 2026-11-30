@@ -130,7 +130,7 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="rational-functions">Rational functions<a class="headerlink" href="#rational-functions" title="Permanent link">&para;</a></h1>
-<p>The four rational functions all take a finite graphical forest poset <span class="arithmatex">$P$</span>, that is, a poset whose Hasse diagram is a forest, and a positive integer <span class="arithmatex">$n$</span>, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.</p>
+<p>The four rational functions all take a finite graphical forest poset <span class="arithmatex">$P$</span>, that is, a poset whose Hasse diagram is a forest, and a positive integer <span class="arithmatex">$n$</span>, and return a rational function. All functions take a keyword argument to toggle between coarse and fine.</p>
 <h2 id="forest_p_igusa">forest_P_Igusa<a class="headerlink" href="#forest_p_igusa" title="Permanent link">&para;</a></h2>
 <p>We assume that <span class="arithmatex">$P$</span> is a graphical forest poset. We write <span class="arithmatex">$L(P, n)$</span> for the set of (bounded) <span class="arithmatex">$P$</span>-partitions <span class="arithmatex">$P \to \{0,1, \dots, n\}$</span> which excludes the zero <span class="arithmatex">$P$</span>-partition (see <a href="../posets/#bounded_p_partitions"><code>bounded_P_partitions</code></a>). 
 The <strong>forest <span class="arithmatex">$P$</span>-Igusa function</strong> of degree <span class="arithmatex">$n$</span> is </p>
@@ -161,7 +161,7 @@ sage: I.factor()
 </code></pre>
 <p>In other words, the coarse forest <span class="arithmatex">$P$</span>-Igusa function is </p>
 <div class="arithmatex">\[
-    \mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
+    \mathrm{I}_{P, 1} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
 \]</div>
 <h4 id="example-chain">Example (Chain)<a class="headerlink" href="#example-chain" title="Permanent link">&para;</a></h4>
 <p>The fine <span class="arithmatex">$P$</span>-Igusa function of the chain poset <span class="arithmatex">$P$</span> on two elements at <span class="arithmatex">$n = 2$</span> has a variable for each non-zero <span class="arithmatex">$v \in L(P, 2)$</span>; for example, <code>T21</code> corresponds to <span class="arithmatex">$v = (2, 1)$</span>.</p>
@@ -212,7 +212,7 @@ sage: Z.factor()
     \dfrac{(1 + t^2)(1 - qt^4)}{(1 - t)(1 - qt)(1 - t^2)(1 - qt^2)^2(1 - t^3)(1 - qt^3)}.
 \]</div>
 <h4 id="example-functional-equation">Example (Functional equation)<a class="headerlink" href="#example-functional-equation" title="Permanent link">&para;</a></h4>
-<p>The star poset on four elements <span class="arithmatex">$P$</span> satisfies the δ-chain condition, so its local zeta function satisfies a functional equation. (See more <span class="arithmatex">$P_{4,0}$</span> data <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-1,0-2,0-3&amp;n=2&amp;k=local">here</a>.) We verify this.</p>
+<p>The star poset on four elements <span class="arithmatex">$P$</span> satisfies the <span class="arithmatex">$\delta$</span>-chain condition, so its local zeta function satisfies a functional equation. (See more <span class="arithmatex">$P_{4,0}$</span> data <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-1,0-2,0-3&amp;n=2&amp;k=local">here</a>.) We verify this.</p>
 <pre><code class="language-python">sage: P = it.star_poset(4)
 sage: it.is_delta_chain(P)
 True
@@ -225,7 +225,7 @@ q^4 * t^10
 <div class="arithmatex">\[ 
     W_{\mathsf{Q}(P), 2}(q^{-1}, t^{-1}) = q^4t^{10}\, W_{\mathsf{Q}(P), 2}(q, t). 
 \]</div>
-<p>The poset <span class="arithmatex">$P_{4,1}$</span> does not satisfy the δ-chain condition (see <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,0-3,3-1&amp;n=2&amp;k=local">here</a>), and the quotient is not a monomial:</p>
+<p>The poset <span class="arithmatex">$P_{4,1}$</span> does not satisfy the <span class="arithmatex">$\delta$</span>-chain condition (see <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,0-3,3-1&amp;n=2&amp;k=local">here</a>), and the quotient is not a monomial:</p>
 <pre><code class="language-python">sage: P = it.tree_poset(4, 1)
 sage: it.is_delta_chain(P)
 False

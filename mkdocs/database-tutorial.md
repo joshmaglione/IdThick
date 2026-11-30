@@ -1,6 +1,6 @@
 # Exploring the database
 
-This page walks through looking at the data and testing a conjecture on it. It assumes a database has been downloaded (see [Database](database.md#getting-a-database)). The full database has almost 7 million entries, so the data is never looked at all at once: you ask for one entry, go through a selection, or let SQLite summarise. The outputs below come from the full database.
+This page walks through looking at the data and testing a conjecture on it. It assumes the database has been downloaded (see [Database](database.md#getting-a-database)). The database has almost 7 million entries, so the data is never looked at all at once: you ask for one entry, go through a selection, or let SQLite summarise.
 
 ## Opening it
 
@@ -34,7 +34,7 @@ True
 sage: import pandas as pd
 sage: df = pd.DataFrame(db.rows(kind="topological", m=6, n=2))
 sage: df.shape
-(91, 19)
+(91, 18)
 sage: df.groupby("den_deg_t").size()
 den_deg_t
 12    20
@@ -64,7 +64,7 @@ Across the whole database this is common: the 2,899,885 topological zeta functio
 
 ## Testing a conjecture
 
-On the data computed so far, a local zeta function satisfies a functional equation exactly when its poset satisfies the δ-chain condition (see [`is_delta_chain`](posets.md#is_delta_chain)). The `fe_sign` field of each entry is the sign of the functional equation, or `None` if there is none, so the claim can be tested on a selection:
+On the data computed so far, a local zeta function satisfies a functional equation exactly when its poset satisfies the $\delta$-chain condition (see [`is_delta_chain`](posets.md#is_delta_chain)). The `fe_sign` field of each entry is the sign of the functional equation, or `None` if there is none, so the claim can be tested on a selection:
 
 ```python
 sage: bad = [(r["m"], r["idx"], r["n"]) for r in db.rows(kind="local", m=6)

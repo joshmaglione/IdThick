@@ -1,6 +1,6 @@
 # Rational functions
 
-The four rational functions all take a finite graphical forest poset $P$, that is, a poset whose Hasse diagram is a forest, and a positive integer $n$, and return a rational function. All functions take a keyword argument to toggle between coarse or fine.
+The four rational functions all take a finite graphical forest poset $P$, that is, a poset whose Hasse diagram is a forest, and a positive integer $n$, and return a rational function. All functions take a keyword argument to toggle between coarse and fine.
 
 
 ## forest_P_Igusa
@@ -42,7 +42,7 @@ sage: I.factor()
 In other words, the coarse forest $P$-Igusa function is 
 
 \[
-	\mathrm{I}_{P, n} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
+	\mathrm{I}_{P, 1} (Y, T) = \dfrac{1 + 11T + 11T^2 + T^3}{(1 - T)^5} . 
 \]
 
 #### Example (Chain)
@@ -116,7 +116,7 @@ Using [BRational](https://joshmaglione.com/BRational/), we get the following exp
 
 #### Example (Functional equation)
 
-The star poset on four elements $P$ satisfies the δ-chain condition, so its local zeta function satisfies a functional equation. (See more $P_{4,0}$ data [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-1,0-2,0-3&n=2&k=local).) We verify this.
+The star poset on four elements $P$ satisfies the $\delta$-chain condition, so its local zeta function satisfies a functional equation. (See more $P_{4,0}$ data [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-1,0-2,0-3&n=2&k=local).) We verify this.
 
 ```python
 sage: P = it.star_poset(4)
@@ -134,7 +134,7 @@ In other words, we have verified that
 	W_{\mathsf{Q}(P), 2}(q^{-1}, t^{-1}) = q^4t^{10}\, W_{\mathsf{Q}(P), 2}(q, t). 
 \]
 
-The poset $P_{4,1}$ does not satisfy the δ-chain condition (see [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,0-3,3-1&n=2&k=local)), and the quotient is not a monomial:
+The poset $P_{4,1}$ does not satisfy the $\delta$-chain condition (see [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,0-3,3-1&n=2&k=local)), and the quotient is not a monomial:
 
 ```python
 sage: P = it.tree_poset(4, 1)

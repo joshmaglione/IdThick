@@ -106,7 +106,7 @@
             
             <li class="nav-item" data-level="1"><a href="#database" class="nav-link">Database</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-level="2"><a href="#what-the-full-database-holds" class="nav-link">What the full database holds</a>
+            <li class="nav-item" data-level="2"><a href="#what-the-database-holds" class="nav-link">What the database holds</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -139,6 +139,10 @@
               </ul>
             </li>
             <li class="nav-item" data-level="2"><a href="#arcs" class="nav-link">.arcs</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#index" class="nav-link">.index</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -198,13 +202,12 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h1>
-<p>IdThick's databases hold precomputed coarse local and topological zeta functions of the graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#graphical-tree-posets-and-their-labels">Posets</a>). They have two uses:</p>
+<p>IdThick's database holds precomputed coarse local and topological zeta functions of the graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#graphical-tree-posets-and-their-labels">Posets</a>). It has two uses:</p>
 <ul>
 <li><strong>Speed.</strong> When a database is available, <code>local_zeta_function</code> and <code>topological_zeta_function</code> read a stored function instead of computing it, which takes milliseconds.</li>
 <li><strong>Exploration.</strong> The data can be searched for patterns and used to test conjectures; see <a href="../database-tutorial/">Exploring the database</a>.</li>
 </ul>
-<p>There are two databases: the full one, with every computed function, and a smaller lite one. <!-- TODO: what the lite database holds --></p>
-<h2 id="what-the-full-database-holds">What the full database holds<a class="headerlink" href="#what-the-full-database-holds" title="Permanent link">&para;</a></h2>
+<h2 id="what-the-database-holds">What the database holds<a class="headerlink" href="#what-the-database-holds" title="Permanent link">&para;</a></h2>
 <p>Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all graphical tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of graphical tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows a database.</p>
 <pre><code class="language-text">                local     topological
  m    count   1234567890   1234567890
@@ -223,28 +226,27 @@
 13  2266502   ··········   ██········
 </code></pre>
 <h2 id="getting-a-database">Getting a database<a class="headerlink" href="#getting-a-database" title="Permanent link">&para;</a></h2>
-<p>The databases will be published on Zenodo. <code>download_database</code> fetches one and puts it where IdThick looks for it; a database you already have can be used from anywhere with <a href="#set_database"><code>set_database</code></a>.</p>
+<p>The database, <code>IdThick.db</code>, will be published on Zenodo. <code>download_database</code> fetches it and puts it where IdThick looks for it; a database file you already have can be used from anywhere with <a href="#set_database"><code>set_database</code></a>.</p>
 <h2 id="download_database">download_database<a class="headerlink" href="#download_database" title="Permanent link">&para;</a></h2>
-<p>The <code>download_database</code> downloads the lite or full database from Zenodo and returns the path of the file, given keyword arguments</p>
+<p>The <code>download_database</code> downloads the database from Zenodo and returns the path of the file, given keyword argument</p>
 <ul>
-<li><code>which</code>: <code>'lite'</code> or <code>'full'</code>. Default: <code>'lite'</code>.</li>
 <li><code>folder</code>: where to save it. Default: <code>None</code>, meaning the data folder <code>~/.sage/idthick</code> (more precisely <code>$DOT_SAGE/idthick</code>), where the zeta functions and <code>Database()</code> look. If you save it anywhere else, point to it with <a href="#set_database"><code>set_database</code></a> or the environment variable <code>IDTHICK_DB</code>.</li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The databases are not published yet. <!-- TODO: remove once they are on Zenodo --></p>
+<p>The database is not published yet. <!-- TODO: remove once it is on Zenodo --></p>
 </div>
 <p>The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.</p>
-<h4 id="example-lite-database">Example (Lite database)<a class="headerlink" href="#example-lite-database" title="Permanent link">&para;</a></h4>
-<p>We download the lite database into the data folder.</p>
-<pre><code class="language-python">sage: it.download_database(&quot;lite&quot;)
+<h4 id="example-downloading">Example (Downloading)<a class="headerlink" href="#example-downloading" title="Permanent link">&para;</a></h4>
+<p>We download the database into the data folder.</p>
+<pre><code class="language-python">sage: it.download_database()
 </code></pre>
 <h2 id="which-database-is-used">Which database is used<a class="headerlink" href="#which-database-is-used" title="Permanent link">&para;</a></h2>
 <p>The zeta functions, and <code>Database()</code> with no argument, use the first of:</p>
 <ol>
 <li>the file chosen with <code>set_database</code>;</li>
 <li>the environment variable <code>IDTHICK_DB</code>;</li>
-<li><code>IdThick-full.db</code>, then <code>IdThick-lite.db</code>, in <code>~/.sage/idthick</code>.</li>
+<li><code>IdThick.db</code> in <code>~/.sage/idthick</code>.</li>
 </ol>
 <p>A poset is matched by the canonical form of its Hasse diagram, so it is found under any labelling. A stored function is exactly what a computation would return. Anything not stored is computed as usual.</p>
 <h2 id="set_database">set_database<a class="headerlink" href="#set_database" title="Permanent link">&para;</a></h2>
@@ -261,17 +263,17 @@ sage: it.set_database(None)
 </code></pre>
 <h2 id="database_info">database_info<a class="headerlink" href="#database_info" title="Permanent link">&para;</a></h2>
 <p>The <code>database_info</code> returns a dict saying which database lookups use and what it holds: its path (<code>None</code> if there is none), where IdThick searched, its release, build date and source, the largest <span class="arithmatex">$m$</span> it covers, and its numbers of entries and distinct functions.</p>
-<h4 id="example-full-database">Example (Full database)<a class="headerlink" href="#example-full-database" title="Permanent link">&para;</a></h4>
-<p>We look at the database in use, here the full one.</p>
+<h4 id="example-the-database-in-use">Example (The database in use)<a class="headerlink" href="#example-the-database-in-use" title="Permanent link">&para;</a></h4>
+<p>We look at the database in use.</p>
 <pre><code class="language-python">sage: it.database_info()
-{'path': '/Users/you/.sage/idthick/IdThick-full.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick-full.db and IdThick-lite.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
+{'path': '/Users/you/.sage/idthick/IdThick.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
 </code></pre>
 <h2 id="database_1">Database<a class="headerlink" href="#database_1" title="Permanent link">&para;</a></h2>
 <p>The <code>Database</code> opens a database for reading, given argument</p>
 <ul>
 <li><code>path</code>: the database file. Default: <code>None</code>, meaning the file the zeta functions use (see <a href="#which-database-is-used">Which database is used</a>). If lookups are turned off, it still opens <code>IDTHICK_DB</code> or the file in <code>~/.sage/idthick</code>.</li>
 </ul>
-<p>Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the full database is quick to use. The file is opened read-only and never changed.</p>
+<p>Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the whole database is quick to use. The file is opened read-only and never changed.</p>
 <p>Two keyword arguments recur below:</p>
 <ul>
 <li><code>kind</code>: <code>'local'</code> (the coarse local zeta function) or <code>'topological'</code> (the coarse topological zeta function). Default: <code>'local'</code>.</li>
@@ -309,6 +311,20 @@ sage: it.set_database(None)
 <pre><code class="language-python">sage: db.arcs(4, 5)
 ((0, 3), (1, 3), (3, 2))
 </code></pre>
+<h2 id="index">.index<a class="headerlink" href="#index" title="Permanent link">&para;</a></h2>
+<p>The <code>.index</code> method returns the label <code>idx</code> such that <span class="arithmatex">$P$</span> is isomorphic to <span class="arithmatex">$P_{m,\mathrm{idx}}$</span>, where <span class="arithmatex">$m$</span> is the number of elements of <span class="arithmatex">$P$</span>, given argument</p>
+<ul>
+<li><code>P</code>: a graphical tree poset</li>
+</ul>
+<p>It finds <span class="arithmatex">$P$</span> by the canonical form of its Hasse diagram, as the lookups of the zeta functions do, so unlike <a href="../posets/#tree_index"><code>tree_index</code></a> it does not first list all graphical tree posets on <span class="arithmatex">$m$</span> elements. It raises <code>ValueError</code> if <span class="arithmatex">$P$</span> is not a graphical tree poset, and <code>KeyError</code> if the database has no posets on <span class="arithmatex">$m$</span> elements.</p>
+<h4 id="example-labels">Example (Labels)<a class="headerlink" href="#example-labels" title="Permanent link">&para;</a></h4>
+<p>We find the labels of the dual of <span class="arithmatex">$P_{4,5}$</span> and of the chain on twelve elements.</p>
+<pre><code class="language-python">sage: db.index(db.poset(4, 5).dual())
+7
+sage: db.index(posets.ChainPoset(12))
+491488
+</code></pre>
+<p>So the dual of <span class="arithmatex">$P_{4,5}$</span> is <span class="arithmatex">$P_{4,7}$</span>, and the chain on twelve elements is <span class="arithmatex">$P_{12,491488}$</span>. Both answers are immediate, whereas <code>tree_index</code> would first spend about a minute listing the 492,180 graphical tree posets on twelve elements.</p>
 <h2 id="invariant">.invariant<a class="headerlink" href="#invariant" title="Permanent link">&para;</a></h2>
 <p>The <code>.invariant</code> method returns the stored zeta function of <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> at <code>n</code>, given arguments</p>
 <ul>
@@ -356,7 +372,7 @@ sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;raw&quot;)
 </code></pre>
 <p>So it has a pole of order <span class="arithmatex">$4$</span> at <span class="arithmatex">$s = 0$</span>, simple poles at <span class="arithmatex">$s = 1/4$</span> and <span class="arithmatex">$s = 1/3$</span>, and a double pole at <span class="arithmatex">$s = 1$</span>.</p>
 <h2 id="record">.record<a class="headerlink" href="#record" title="Permanent link">&para;</a></h2>
-<p>The <code>.record</code> method returns everything stored about one entry as a dict: the label, <code>n</code> and <code>kind</code>; the function's id, fingerprint and degrees; the sign of its functional equation (<code>None</code> if it has none); and how it was computed (engine, threads, time, date, CPU and code version). It is given arguments</p>
+<p>The <code>.record</code> method returns everything stored about one entry as a dict: the label, <code>n</code> and <code>kind</code>; the function's id, fingerprint and degrees; the sign of its functional equation (<code>None</code> if it has none); and how it was computed (engine, threads, time, date and CPU). It is given arguments</p>
 <ul>
 <li><code>m</code>: the number of elements</li>
 <li><code>idx</code>: the label</li>
@@ -370,7 +386,7 @@ sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;raw&quot;)
 <h4 id="example-a-local-zeta-function">Example (A local zeta function)<a class="headerlink" href="#example-a-local-zeta-function" title="Permanent link">&para;</a></h4>
 <p>We look at the record of the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>.</p>
 <pre><code class="language-python">sage: db.record(4, 5, 2)
-{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2', 'code': 'IdThickFast-aebef6813bf4 (git 3b15058)'}
+{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2'}
 </code></pre>
 <h2 id="rows">.rows<a class="headerlink" href="#rows" title="Permanent link">&para;</a></h2>
 <p>The <code>.rows</code> method goes through the stored entries one at a time, as dicts with the same fields as <a href="#record"><code>.record</code></a>, given keyword arguments</p>
@@ -389,7 +405,7 @@ sage: sum(1 for r in db.rows(kind=&quot;topological&quot;, m=6, n=2))
 91
 </code></pre>
 <h2 id="coverage">.coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
-<p>The <code>.coverage</code> method returns what is stored, as a dict <code>{(kind, m, n): (entries stored, graphical tree posets on m elements)}</code>. In the full database the two numbers are equal wherever anything is stored.</p>
+<p>The <code>.coverage</code> method returns what is stored, as a dict <code>{(kind, m, n): (entries stored, graphical tree posets on m elements)}</code>. In <code>IdThick.db</code> the two numbers are equal wherever anything is stored.</p>
 <h4 id="example-four-elements">Example (Four elements)<a class="headerlink" href="#example-four-elements" title="Permanent link">&para;</a></h4>
 <p>We look up how many topological zeta functions are stored for <span class="arithmatex">$m = 4$</span> and <span class="arithmatex">$n = 2$</span>.</p>
 <pre><code class="language-python">sage: cov = db.coverage()
@@ -402,10 +418,10 @@ sage: cov[&quot;topological&quot;, 4, 2]
 <ul>
 <li><code>layout</code>: <code>'dense'</code> (one run of glyphs per kind, the narrowest), <code>'split'</code> (two spaced-out grids side by side) or <code>'paired'</code> (both kinds in one two-character cell). Default: <code>'dense'</code>.</li>
 </ul>
-<h4 id="example-full-database_1">Example (Full database)<a class="headerlink" href="#example-full-database_1" title="Permanent link">&para;</a></h4>
-<p>We print what the full database holds.</p>
+<h4 id="example-the-whole-database">Example (The whole database)<a class="headerlink" href="#example-the-whole-database" title="Permanent link">&para;</a></h4>
+<p>We print what the database holds.</p>
 <pre><code class="language-python">sage: db.print_coverage()
-coverage  /Users/you/.sage/idthick/IdThick-full.db  (release 1.0)
+coverage  /Users/you/.sage/idthick/IdThick.db  (release 1.0)
 █ 100  ▓ 67-99  ▒ 34-66  ░ 1-33  · none
 columns are n = 1..10, left to right
 

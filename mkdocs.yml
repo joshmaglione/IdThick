@@ -28,5 +28,7 @@ markdown_extensions:
       generic: true
       tex_inline_wrap: ["$", "$"]
 
-exclude_docs: |
+exclude_docs: |               # the theme folder is not docs; its LICENSE and messages.pot are not site files
+  custom_theme/
   LICENSE.txt
+  messages.pot

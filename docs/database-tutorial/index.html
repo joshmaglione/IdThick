@@ -138,7 +138,7 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="exploring-the-database">Exploring the database<a class="headerlink" href="#exploring-the-database" title="Permanent link">&para;</a></h1>
-<p>This page walks through looking at the data and testing a conjecture on it. It assumes a database has been downloaded (see <a href="../database/#getting-a-database">Database</a>). The full database has almost 7 million entries, so the data is never looked at all at once: you ask for one entry, go through a selection, or let SQLite summarise. The outputs below come from the full database.</p>
+<p>This page walks through looking at the data and testing a conjecture on it. It assumes the database has been downloaded (see <a href="../database/#getting-a-database">Database</a>). The database has almost 7 million entries, so the data is never looked at all at once: you ask for one entry, go through a selection, or let SQLite summarise.</p>
 <h2 id="opening-it">Opening it<a class="headerlink" href="#opening-it" title="Permanent link">&para;</a></h2>
 <pre><code class="language-python">sage: db = it.Database()
 </code></pre>
@@ -159,7 +159,7 @@ True
 <pre><code class="language-python">sage: import pandas as pd
 sage: df = pd.DataFrame(db.rows(kind=&quot;topological&quot;, m=6, n=2))
 sage: df.shape
-(91, 19)
+(91, 18)
 sage: df.groupby(&quot;den_deg_t&quot;).size()
 den_deg_t
 12    20
@@ -182,7 +182,7 @@ dtype: int64
 </code></pre>
 <p>Across the whole database this is common: the 2,899,885 topological zeta functions at <span class="arithmatex">$n = 1$</span> are only 559,089 distinct functions (see <a href="#summaries-in-sql">SQL</a> below for how to count this).</p>
 <h2 id="testing-a-conjecture">Testing a conjecture<a class="headerlink" href="#testing-a-conjecture" title="Permanent link">&para;</a></h2>
-<p>On the data computed so far, a local zeta function satisfies a functional equation exactly when its poset satisfies the δ-chain condition (see <a href="../posets/#is_delta_chain"><code>is_delta_chain</code></a>). The <code>fe_sign</code> field of each entry is the sign of the functional equation, or <code>None</code> if there is none, so the claim can be tested on a selection:</p>
+<p>On the data computed so far, a local zeta function satisfies a functional equation exactly when its poset satisfies the <span class="arithmatex">$\delta$</span>-chain condition (see <a href="../posets/#is_delta_chain"><code>is_delta_chain</code></a>). The <code>fe_sign</code> field of each entry is the sign of the functional equation, or <code>None</code> if there is none, so the claim can be tested on a selection:</p>
 <pre><code class="language-python">sage: bad = [(r[&quot;m&quot;], r[&quot;idx&quot;], r[&quot;n&quot;]) for r in db.rows(kind=&quot;local&quot;, m=6)
 ....:        if (r[&quot;fe_sign&quot;] is not None) != it.is_delta_chain(db.poset(r[&quot;m&quot;], r[&quot;idx&quot;]))]
 sage: bad
