@@ -116,7 +116,7 @@ sage: it.kary_tree_poset(3, 1).cover_relations()
 
 ## is_delta_chain
 
-Returns whether `P` satisfies Stanley's δ-chain condition, in the form used here: for every $x \in P$, all maximal chains of the principal filter $\{y \ge x\}$ have the same length.
+Returns whether `P` satisfies Stanley's δ-chain condition, in the form used here: for every $x \in P$, all maximal chains of the principal filter $\{y \geqslant x\}$ have the same length.
 
 - `P`: a finite Sage poset.
 
@@ -136,7 +136,7 @@ sage: [it.is_delta_chain(Q) for Q in it.tree_posets(4)]
 
 ## bounded_P_partitions
 
-Returns the P-partitions of `P` bounded by `n`: the tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \ge v_y$ for every cover $x < y$ of `P`. They are returned as a sorted list. These are the points of the lattice $L$ that the zeta functions are computed over, and they name the variables of the fine `forest_P_Igusa`.
+Returns the bounded P-partitions $L(P, n)$ of `P`: the tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \geqslant v_y$ for every cover $x < y$ of `P`. They are returned as a sorted list. $L(P, n)$ is the lattice the zeta functions are computed over, and its elements name the variables of the fine `forest_P_Igusa`.
 
 - `P`: a finite Sage poset.
 - `n`: a non-negative integer.

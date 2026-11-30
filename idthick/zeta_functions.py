@@ -342,13 +342,14 @@ def topological_zeta_function(P, n, fine=False, engine="auto", threads=None, see
                         seed=seed, factored=factored)
 
 
-def forest_P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
+def forest_P_Igusa(P, n, fine=True, engine="auto", threads=None, seed=None,
                    factored=False, verbose=False):
     """The P-Igusa function of the poset P at n.
 
     The coarse version is in Y and T. The fine version has a variable T_v for
     each point v of the lattice L of P-partitions (named after the entries of
-    v), and so is computed only by the 'flint' engine.
+    v), and so is computed only by the 'flint' engine. Unlike the other zeta
+    functions, the fine version is the default.
 
     INPUT:
 
@@ -361,7 +362,7 @@ def forest_P_Igusa(P, n, fine=False, engine="auto", threads=None, seed=None,
     EXAMPLES::
 
         sage: from idthick import forest_P_Igusa, tree_poset
-        sage: Z = forest_P_Igusa(tree_poset(3, 0), 2)
+        sage: Z = forest_P_Igusa(tree_poset(3, 0), 2, fine=False)
         sage: Z.parent()
         Fraction Field of Multivariate Polynomial Ring in Y, T over Rational Field
     """

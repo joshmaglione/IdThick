@@ -12,7 +12,7 @@ theme:
 
 nav:
   - Home: index.md
-  - Zeta functions: zeta-functions.md
+  - Rational functions: rational-functions.md
   - Posets: posets.md
   - Database:
       - Reference: database.md
@@ -24,8 +24,6 @@ markdown_extensions:
   - toc:
       permalink: true
   - admonition
-  - pymdownx.arithmatex:
+  - pymdownx.arithmatex:          # protects maths from Markdown; KaTeX (loaded by the theme) renders it
       generic: true
-
-extra_javascript:
-  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
+      tex_inline_wrap: ["$", "$"]
