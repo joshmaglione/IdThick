@@ -16,7 +16,6 @@ nav:
   - Posets: posets.md
   - Database:
       - Reference: database.md
-      - Exploring the data: database-tutorial.md
       - File format: database-format.md
   - Performance: performance.md
 

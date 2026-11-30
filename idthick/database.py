@@ -359,13 +359,10 @@ class Database(object):
         return self.function(self._fn(m, idx, n, kind), form)
 
     def poles(self, m, idx, n, kind="local"):
-        """{s: order} for the real poles of the invariant, in increasing s."""
-        return self.function_poles(self._fn(m, idx, n, kind))
-
-    def function_poles(self, fn_id):
-        """{s: order} for the real poles of a stored function, in increasing s,
-        read off its denominator."""
-        (den,) = self.conn.execute("SELECT den FROM functions WHERE fn_id = ?", (int(fn_id),)).fetchone()
+        """{s: order} for the real poles of the invariant, in increasing s,
+        read off its stored denominator."""
+        (den,) = self.conn.execute("SELECT den FROM functions WHERE fn_id = ?",
+                                   (self._fn(m, idx, n, kind),)).fetchone()
         return dict(sorted((Fraction(a, b), o) for a, b, o in _denominator_poles(den)))
 
     def record(self, m, idx, n, kind="local"):

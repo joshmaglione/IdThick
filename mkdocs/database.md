@@ -3,7 +3,7 @@
 IdThick's database, publicly available on Zenodo, holds precomputed local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). It has two uses:
 
 - **Speed.** When a database is available, `local_zeta_function` and `topological_zeta_function` read a stored function instead of computing it.
-- **Exploration.** The data can be searched for patterns and used to test conjectures; see [Exploring the database](database-tutorial.md).
+- **Exploration.** The data can be searched for patterns and used to test conjectures.
 
 Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all graphical tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of graphical tree posets on $m$ elements, and $n$ runs across from 1 to 10. (This is how [`.print_coverage`](#print_coverage) shows the database.)
 
@@ -169,7 +169,7 @@ It raises `KeyError` if the function is not stored.
 
 #### Example (Local and topological)
 
-We read the local zeta function of $P_{4,5}$ at $n = 1$, and its topological zeta function at $n = 2$.
+We read the local zeta function of $P_{4,5}$ at $n = 1$, and its topological zeta function at $n = 2$. (See [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,1-2,2-3&n=1&k=local) also.)
 
 ```python
 sage: db.invariant(4, 5, 1)
@@ -207,7 +207,7 @@ The poles are read off the stored denominator, without building the function.
 
 #### Example (Topological)
 
-We read off the poles of the topological zeta function of $P_{4,5}$ at $n = 2$.
+We read off the poles of the topological zeta function of $P_{4,5}$ at $n = 2$, which can also be seen [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-2,1-2,2-3&n=2&k=local).
 
 ```python
 sage: db.poles(4, 5, 2, kind="topological")
@@ -236,7 +236,24 @@ We look at the record of the local zeta function of $P_{4,5}$ at $n = 2$.
 
 ```python
 sage: db.record(4, 5, 2)
-{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2'}
+{'m': 4,
+ 'idx': 5,
+ 'n': 2,
+ 'kind': 'local',
+ 'fn_id': 28,
+ 'fingerprint': 3406757141415083279,
+ 'num_terms': 1,
+ 'num_deg_q': 0,
+ 'num_deg_t': 0,
+ 'den_deg_q': 4,
+ 'den_deg_t': 18,
+ 'fe_sign': 1,
+ 'engine': 'modular',
+ 'threads': 1,
+ 'elapsed': 0.0015256404876708984,
+ 'cpu': 0.0015259999999999996,
+ 'computed_at': '2026-09-23 11:05:37',
+ 'cpu_model': 'Apple M2'}
 ```
 
 ## .rows
@@ -380,21 +397,6 @@ We read the function of the first topological entry for $m = 4$ and $n = 2$ by i
 sage: r = next(db.rows(kind="topological", m=4, n=2))
 sage: db.function(r["fn_id"])
 (180*s^3 - 140*s^2 + 35*s - 3)/(2880*s^11 - 10128*s^10 + 14720*s^9 - 11508*s^8 + 5240*s^7 - 1392*s^6 + 200*s^5 - 12*s^4)
-```
-
-## .function_poles
-
-The `.function_poles` method returns the real poles of a stored function by its id, as for [`.poles`](#poles), given argument
-
-- `fn_id`: the function's id
-
-#### Example (By id)
-
-We read off the poles of the same function as in the [`.function`](#function) example.
-
-```python
-sage: db.function_poles(r["fn_id"])
-{Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 2, Fraction(1, 2): 2, Fraction(3, 5): 1, Fraction(1, 1): 1}
 ```
 
 ## .conn

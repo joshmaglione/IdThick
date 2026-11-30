@@ -51,10 +51,6 @@
 </li>
                                     
 <li>
-    <a href="../database-tutorial/" class="dropdown-item">Exploring the data</a>
-</li>
-                                    
-<li>
     <a href="../database-format/" class="dropdown-item">File format</a>
 </li>
                                 </ul>
@@ -78,7 +74,7 @@
                                 </a>
                             </li> -->
                             <!-- <li class="nav-item">
-                                <a rel="next" href="../database-tutorial/" class="nav-link">
+                                <a rel="next" href="../database-format/" class="nav-link">
                                     Next <i class="fa fa-arrow-right"></i>
                                 </a>
                             </li> -->
@@ -106,19 +102,7 @@
             
             <li class="nav-item" data-level="1"><a href="#database" class="nav-link">Database</a>
               <ul class="nav flex-column">
-            <li class="nav-item" data-level="2"><a href="#what-the-database-holds" class="nav-link">What the database holds</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-level="2"><a href="#getting-a-database" class="nav-link">Getting a database</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
             <li class="nav-item" data-level="2"><a href="#download_database" class="nav-link">download_database</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
-            <li class="nav-item" data-level="2"><a href="#which-database-is-used" class="nav-link">Which database is used</a>
               <ul class="nav flex-column">
               </ul>
             </li>
@@ -182,10 +166,6 @@
               <ul class="nav flex-column">
               </ul>
             </li>
-            <li class="nav-item" data-level="2"><a href="#function_poles" class="nav-link">.function_poles</a>
-              <ul class="nav flex-column">
-              </ul>
-            </li>
             <li class="nav-item" data-level="2"><a href="#conn" class="nav-link">.conn</a>
               <ul class="nav flex-column">
               </ul>
@@ -202,13 +182,12 @@
                     <div class="col-md-9" role="main">
 
 <h1 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h1>
-<p>IdThick's database holds precomputed coarse local and topological zeta functions of the graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#graphical-tree-posets-and-their-labels">Posets</a>). It has two uses:</p>
+<p>IdThick's database, publicly available on Zenodo, holds precomputed local and topological zeta functions of the graphical tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#graphical-tree-posets-and-their-labels">Posets</a>). It has two uses:</p>
 <ul>
-<li><strong>Speed.</strong> When a database is available, <code>local_zeta_function</code> and <code>topological_zeta_function</code> read a stored function instead of computing it, which takes milliseconds.</li>
-<li><strong>Exploration.</strong> The data can be searched for patterns and used to test conjectures; see <a href="../database-tutorial/">Exploring the database</a>.</li>
+<li><strong>Speed.</strong> When a database is available, <code>local_zeta_function</code> and <code>topological_zeta_function</code> read a stored function instead of computing it.</li>
+<li><strong>Exploration.</strong> The data can be searched for patterns and used to test conjectures.</li>
 </ul>
-<h2 id="what-the-database-holds">What the database holds<a class="headerlink" href="#what-the-database-holds" title="Permanent link">&para;</a></h2>
-<p>Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all graphical tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of graphical tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows a database.</p>
+<p>Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all graphical tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of graphical tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. (This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows the database.)</p>
 <pre><code class="language-text">                local     topological
  m    count   1234567890   1234567890
  1        1   ██████████   ██████████
@@ -225,30 +204,12 @@
 12   492180   █·········   ██········
 13  2266502   ··········   ██········
 </code></pre>
-<h2 id="getting-a-database">Getting a database<a class="headerlink" href="#getting-a-database" title="Permanent link">&para;</a></h2>
-<p>The database, <code>IdThick.db</code>, will be published on Zenodo. <code>download_database</code> fetches it and puts it where IdThick looks for it; a database file you already have can be used from anywhere with <a href="#set_database"><code>set_database</code></a>.</p>
 <h2 id="download_database">download_database<a class="headerlink" href="#download_database" title="Permanent link">&para;</a></h2>
 <p>The <code>download_database</code> downloads the database from Zenodo and returns the path of the file, given keyword argument</p>
 <ul>
 <li><code>folder</code>: where to save it. Default: <code>None</code>, meaning the data folder <code>~/.sage/idthick</code> (more precisely <code>$DOT_SAGE/idthick</code>), where the zeta functions and <code>Database()</code> look. If you save it anywhere else, point to it with <a href="#set_database"><code>set_database</code></a> or the environment variable <code>IDTHICK_DB</code>.</li>
 </ul>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The database is not published yet. <!-- TODO: remove once it is on Zenodo --></p>
-</div>
 <p>The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.</p>
-<h4 id="example-downloading">Example (Downloading)<a class="headerlink" href="#example-downloading" title="Permanent link">&para;</a></h4>
-<p>We download the database into the data folder.</p>
-<pre><code class="language-python">sage: it.download_database()
-</code></pre>
-<h2 id="which-database-is-used">Which database is used<a class="headerlink" href="#which-database-is-used" title="Permanent link">&para;</a></h2>
-<p>The zeta functions, and <code>Database()</code> with no argument, use the first of:</p>
-<ol>
-<li>the file chosen with <code>set_database</code>;</li>
-<li>the environment variable <code>IDTHICK_DB</code>;</li>
-<li><code>IdThick.db</code> in <code>~/.sage/idthick</code>.</li>
-</ol>
-<p>A poset is matched by the canonical form of its Hasse diagram, so it is found under any labelling. A stored function is exactly what a computation would return. Anything not stored is computed as usual.</p>
 <h2 id="set_database">set_database<a class="headerlink" href="#set_database" title="Permanent link">&para;</a></h2>
 <p>The <code>set_database</code> chooses the database that the coarse <code>local_zeta_function</code> and <code>topological_zeta_function</code> read from, given argument</p>
 <ul>
@@ -266,19 +227,31 @@ sage: it.set_database(None)
 <h4 id="example-the-database-in-use">Example (The database in use)<a class="headerlink" href="#example-the-database-in-use" title="Permanent link">&para;</a></h4>
 <p>We look at the database in use.</p>
 <pre><code class="language-python">sage: it.database_info()
-{'path': '/Users/you/.sage/idthick/IdThick.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
+{'path': '.../.sage/idthick/IdThick.db',
+ 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in .../.sage/idthick',
+ 'release': '1.0',
+ 'built': '2026-11-17',
+ 'source': None,
+ 'largest_m': 13,
+ 'rows': 6934411,
+ 'functions': 4337495}
 </code></pre>
 <h2 id="database_1">Database<a class="headerlink" href="#database_1" title="Permanent link">&para;</a></h2>
 <p>The <code>Database</code> opens a database for reading, given argument</p>
 <ul>
-<li><code>path</code>: the database file. Default: <code>None</code>, meaning the file the zeta functions use (see <a href="#which-database-is-used">Which database is used</a>). If lookups are turned off, it still opens <code>IDTHICK_DB</code> or the file in <code>~/.sage/idthick</code>.</li>
+<li><code>path</code>: the database file string. Default: <code>None</code>, meaning the to use the first of<ol>
+<li>the file chosen with <code>set_database</code>;</li>
+<li>the environment variable <code>IDTHICK_DB</code>;</li>
+<li><code>IdThick.db</code> in <code>~/.sage/idthick</code>. </li>
+</ol>
+</li>
 </ul>
 <p>Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the whole database is quick to use. The file is opened read-only and never changed.</p>
 <p>Two keyword arguments recur below:</p>
 <ul>
-<li><code>kind</code>: <code>'local'</code> (the coarse local zeta function) or <code>'topological'</code> (the coarse topological zeta function). Default: <code>'local'</code>.</li>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code> (for the local or topological zeta functions). Default: <code>'local'</code>.</li>
 <li><code>form</code>: how a function is returned. Default: <code>'sage'</code>.<ul>
-<li><code>'sage'</code>: a Sage rational function, in the same ring as <code>local_zeta_function</code> or <code>topological_zeta_function</code> returns;</li>
+<li><code>'sage'</code>: a Sage rational function;</li>
 <li><code>'factored'</code>: the numerator and a <code>Factorization</code> of the denominator, as with <code>factored=True</code>;</li>
 <li><code>'flint'</code>: the numerator and denominator as python-flint polynomials;</li>
 <li><code>'raw'</code>: the numerator as a dict of coefficients and the denominator's factor list, as stored. This is the fastest.</li>
@@ -339,7 +312,7 @@ sage: db.index(posets.ChainPoset(12))
 </ul>
 <p>It raises <code>KeyError</code> if the function is not stored.</p>
 <h4 id="example-local-and-topological">Example (Local and topological)<a class="headerlink" href="#example-local-and-topological" title="Permanent link">&para;</a></h4>
-<p>We read the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 1$</span>, and its topological zeta function at <span class="arithmatex">$n = 2$</span>.</p>
+<p>We read the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 1$</span>, and its topological zeta function at <span class="arithmatex">$n = 2$</span>. (See <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,1-2,2-3&amp;n=1&amp;k=local">here</a> also.)</p>
 <pre><code class="language-python">sage: db.invariant(4, 5, 1)
 1/(t^9 - 2*t^8 + t^7 - t^6 + t^5 + t^4 - t^3 + t^2 - 2*t + 1)
 sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;)
@@ -366,7 +339,7 @@ sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;raw&quot;)
 </ul>
 <p>The poles are read off the stored denominator, without building the function.</p>
 <h4 id="example-topological">Example (Topological)<a class="headerlink" href="#example-topological" title="Permanent link">&para;</a></h4>
-<p>We read off the poles of the topological zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>.</p>
+<p>We read off the poles of the topological zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>, which can also be seen <a href="https://joshmaglione.com/IdThickApp/#m=4&amp;a=0-2,1-2,2-3&amp;n=2&amp;k=local">here</a>.</p>
 <pre><code class="language-python">sage: db.poles(4, 5, 2, kind=&quot;topological&quot;)
 {Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 1, Fraction(1, 1): 2}
 </code></pre>
@@ -386,7 +359,24 @@ sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;raw&quot;)
 <h4 id="example-a-local-zeta-function">Example (A local zeta function)<a class="headerlink" href="#example-a-local-zeta-function" title="Permanent link">&para;</a></h4>
 <p>We look at the record of the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>.</p>
 <pre><code class="language-python">sage: db.record(4, 5, 2)
-{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2'}
+{'m': 4,
+ 'idx': 5,
+ 'n': 2,
+ 'kind': 'local',
+ 'fn_id': 28,
+ 'fingerprint': 3406757141415083279,
+ 'num_terms': 1,
+ 'num_deg_q': 0,
+ 'num_deg_t': 0,
+ 'den_deg_q': 4,
+ 'den_deg_t': 18,
+ 'fe_sign': 1,
+ 'engine': 'modular',
+ 'threads': 1,
+ 'elapsed': 0.0015256404876708984,
+ 'cpu': 0.0015259999999999996,
+ 'computed_at': '2026-09-23 11:05:37',
+ 'cpu_model': 'Apple M2'}
 </code></pre>
 <h2 id="rows">.rows<a class="headerlink" href="#rows" title="Permanent link">&para;</a></h2>
 <p>The <code>.rows</code> method goes through the stored entries one at a time, as dicts with the same fields as <a href="#record"><code>.record</code></a>, given keyword arguments</p>
@@ -494,16 +484,6 @@ all stored cells complete
 <pre><code class="language-python">sage: r = next(db.rows(kind=&quot;topological&quot;, m=4, n=2))
 sage: db.function(r[&quot;fn_id&quot;])
 (180*s^3 - 140*s^2 + 35*s - 3)/(2880*s^11 - 10128*s^10 + 14720*s^9 - 11508*s^8 + 5240*s^7 - 1392*s^6 + 200*s^5 - 12*s^4)
-</code></pre>
-<h2 id="function_poles">.function_poles<a class="headerlink" href="#function_poles" title="Permanent link">&para;</a></h2>
-<p>The <code>.function_poles</code> method returns the real poles of a stored function by its id, as for <a href="#poles"><code>.poles</code></a>, given argument</p>
-<ul>
-<li><code>fn_id</code>: the function's id</li>
-</ul>
-<h4 id="example-by-id_1">Example (By id)<a class="headerlink" href="#example-by-id_1" title="Permanent link">&para;</a></h4>
-<p>We read off the poles of the same function as in the <a href="#function"><code>.function</code></a> example.</p>
-<pre><code class="language-python">sage: db.function_poles(r[&quot;fn_id&quot;])
-{Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 2, Fraction(1, 2): 2, Fraction(3, 5): 1, Fraction(1, 1): 1}
 </code></pre>
 <h2 id="conn">.conn<a class="headerlink" href="#conn" title="Permanent link">&para;</a></h2>
 <p>The <code>.conn</code> attribute is the underlying SQLite connection, for your own SQL queries. The tables are described in <a href="../database-format/">Database file format</a>.</p>

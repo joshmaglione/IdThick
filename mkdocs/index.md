@@ -27,7 +27,7 @@ or, from a clone of the repository, `sage -pip install .` in its top folder. The
 
 The C kernel is compiled the first time it is needed, which takes a few seconds; see [Performance and configuration](performance.md#the-c-kernel).
 
-The database is downloaded separately; see [Database](database.md#getting-a-database).
+The database is downloaded separately; see [`download_database`](database.md#download_database).
 
 ## Update
 
