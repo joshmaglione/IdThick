@@ -9,18 +9,25 @@ There are two databases: the full one, with every computed function, and a small
 
 ## What the full database holds
 
-Every tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions are stored for every tree poset up to the size below: 6,934,411 entries in all, sharing 4,337,495 distinct functions.
+Every tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of tree posets on $m$ elements, and $n$ runs across from 1 to 10. This is how [`.print_coverage`](#print_coverage) shows a database.
 
-| $n$ | local | topological |
-| --- | --- | --- |
-| 1 | $m \le 12$ | $m \le 13$ |
-| 2 | $m \le 11$ | $m \le 13$ |
-| 3 | $m \le 8$ | $m \le 11$ |
-| 4 | $m \le 7$ | $m \le 11$ |
-| 5, 6 | $m \le 6$ | $m \le 10$ |
-| 7 | $m \le 5$ | $m \le 9$ |
-| 8 | $m \le 5$ | $m \le 8$ |
-| 9, 10 | $m \le 5$ | $m \le 7$ |
+```text
+                local     topological
+ m    count   1234567890   1234567890
+ 1        1   ██████████   ██████████
+ 2        1   ██████████   ██████████
+ 3        3   ██████████   ██████████
+ 4        8   ██████████   ██████████
+ 5       27   ██████████   ██████████
+ 6       91   ██████····   ██████████
+ 7      350   ████······   ██████████
+ 8     1376   ███·······   ████████··
+ 9     5743   ██········   ███████···
+10    24635   ██········   ██████····
+11   108968   ██········   ████······
+12   492180   █·········   ██········
+13  2266502   ··········   ██········
+```
 
 ## Getting a database
 
@@ -209,6 +216,41 @@ Returns what is stored, as a dict `{(kind, m, n): (entries stored, tree posets o
 sage: cov = db.coverage()
 sage: cov["topological", 4, 2]
 (8, 8)
+```
+
+## .print_coverage
+
+Prints what is stored as a grid: $m$ down the side, with the number of tree posets on $m$ elements, $n$ across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead.
+
+- `layout`: `'dense'` (one run of glyphs per kind, the narrowest), `'split'` (two spaced-out grids side by side) or `'paired'` (both kinds in one two-character cell). Default: `'dense'`.
+
+### Example
+
+```python
+sage: db.print_coverage()
+coverage  /Users/you/.sage/idthick/IdThick-full.db  (release 1.0)
+█ 100  ▓ 67-99  ▒ 34-66  ░ 1-33  · none
+columns are n = 1..10, left to right
+
+                local     topological
+ m    count   1234567890   1234567890
+ 1        1   ██████████   ██████████
+ 2        1   ██████████   ██████████
+ 3        3   ██████████   ██████████
+ 4        8   ██████████   ██████████
+ 5       27   ██████████   ██████████
+ 6       91   ██████····   ██████████
+ 7      350   ████······   ██████████
+ 8     1376   ███·······   ████████··
+ 9     5743   ██········   ███████···
+10    24635   ██········   ██████····
+11   108968   ██········   ████······
+12   492180   █·········   ██········
+13  2266502   ··········   ██········
+
+all stored cells complete
+
+6934411 invariants stored (4337495 distinct functions, 51.7 days of computing)
 ```
 
 ## .same_function

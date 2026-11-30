@@ -53,7 +53,7 @@ Using [BRational](https://joshmaglione.com/BRational/), we get the following exp
 
 #### Example (Functional equation)
 
-The star poset on four elements $P$= satisfies the δ-chain condition, so its local zeta function satisfies a functional equation. (See more $P_{4,0}$ data [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-1,0-2,0-3&n=2&k=local).) We verify this.
+The star poset on four elements $P$ satisfies the δ-chain condition, so its local zeta function satisfies a functional equation. (See more $P_{4,0}$ data [here](https://joshmaglione.com/IdThickApp/#m=4&a=0-1,0-2,0-3&n=2&k=local).) We verify this.
 
 ```python
 sage: P = it.star_poset(4)
@@ -153,7 +153,7 @@ The **forest $P$-Igusa function** of degree $n$ is
 	\mathrm{I}_{P, n}(Y, \bm{T}) = \sum_{C} \Phi_C(Y) \prod_{v\in C}\dfrac{T_v}{1 - T_v},
 \]
 
-where $C$ is a chain of $L(P, n)$ and $\Phi_C(Y)$ is a product $Y$-binomial cofficients that count the number of points of a quiver Grassmannian upon $Y=q$.
+where $C$ is a chain of $L(P, n)$ and $\Phi_C(Y)$ is a product of $Y$-binomial coefficients that count the number of points of a quiver Grassmannian upon $Y=q$.
 
 The `forest_P_Igusa` returns $\mathrm{I}_{P, n}\left(Y, \bm{T}\right)$, given arguments 
 

@@ -24,6 +24,6 @@ markdown_extensions:
   - toc:
       permalink: true
   - admonition
-  - pymdownx.arithmatex:          # protects maths from Markdown; KaTeX (loaded by the theme) renders it
+  - pymdownx.arithmatex:
       generic: true
       tex_inline_wrap: ["$", "$"]

@@ -2,7 +2,7 @@
 
 ## Engines
 
-Two engines compute the zeta functions; the `engine` option of every [zeta function](zeta-functions.md#options) chooses between them.
+Two engines compute the rational functions; the `engine` option of each [rational function](rational-functions.md) chooses between them.
 
 - **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only, and needs a poset whose Hasse diagram is a forest. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
 - **`'flint'`**: exact rational functions over FLINT, with denominators kept as products of known factors. It handles every version, coarse and fine.

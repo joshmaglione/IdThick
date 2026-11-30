@@ -1,6 +1,6 @@
 # Posets
 
-The zeta functions take any finite Sage poset; the modular engine needs one whose Hasse diagram is a forest. This page covers the labelled tree posets $P_{m,\mathrm{idx}}$ used by the databases, some families of trees, the δ-chain condition, and the bounded P-partitions behind the computations.
+The rational functions take any finite Sage poset; the modular engine needs one whose Hasse diagram is a forest. This page covers the labelled tree posets $P_{m,\mathrm{idx}}$ used by the databases, some families of trees, the δ-chain condition, and the bounded P-partitions behind the computations.
 
 ## Tree posets and their labels
 
@@ -136,7 +136,7 @@ sage: [it.is_delta_chain(Q) for Q in it.tree_posets(4)]
 
 ## bounded_P_partitions
 
-Returns the bounded P-partitions $L(P, n)$ of `P`: the tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \geqslant v_y$ for every cover $x < y$ of `P`. They are returned as a sorted list. $L(P, n)$ is the lattice the zeta functions are computed over, and its elements name the variables of the fine `forest_P_Igusa`.
+Returns the bounded P-partitions $L(P, n)$ of `P`: the tuples $v$ with entries in $\{0, \dots, n\}$, indexed like `list(P)`, with $v_x \geqslant v_y$ for every cover $x < y$ of `P`. They are returned as a sorted list. $L(P, n)$ is the lattice the rational functions are computed over, and its elements name the variables of the fine `forest_P_Igusa`.
 
 - `P`: a finite Sage poset.
 - `n`: a non-negative integer.

@@ -64,6 +64,7 @@ import math
 import os
 import pathlib
 import sqlite3
+import sys
 import tempfile
 import urllib.parse
 import urllib.request
@@ -218,6 +219,38 @@ def _denominator_poles(den, kind=None):
     return sorted((a, b, o) for (a, b), o in poles.items())
 
 
+# ------------------------------------------------------------ coverage grid
+_RAMPS = (("\u2591", "\u2592", "\u2593", "\u2588"), (".", ":", "+", "#"))   # light .. full
+_EMPTY = ("\u00b7", "-")
+
+
+def _ramp():
+    """Glyphs for 1-33%, 34-66%, 67-99% and 100% of a cell stored, and for
+    nothing stored: shaded blocks, or ASCII if the terminal cannot show them."""
+    blocks, ascii_ramp = _RAMPS
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        ("".join(blocks) + _EMPTY[0]).encode(enc)
+    except (UnicodeEncodeError, LookupError):
+        return ascii_ramp, _EMPTY[1]
+    return blocks, _EMPTY[0]
+
+
+def _glyph(entry, ramp, empty):
+    """The glyph of a cell (stored, total), or of a missing one."""
+    if not entry or not entry[0]:
+        return empty
+    pct = 100 * entry[0] // entry[1]            # floored, so 100 means complete
+    return ramp[3] if pct >= 100 else ramp[2] if pct >= 67 else ramp[1] if pct >= 34 else ramp[0]
+
+
+def _duration(sec):
+    for unit, size in (("days", 86400), ("h", 3600), ("min", 60)):
+        if sec >= 2 * size:
+            return "%.1f %s" % (sec / size, unit)
+    return "%.1f s" % sec
+
+
 class Database(object):
     """Read-only access to an IdThick database.
 
@@ -357,6 +390,83 @@ class Database(object):
         return {(_KIND_NAMES[k], m, n): (c, tot.get(m)) for k, m, n, c in self.conn.execute(
             "SELECT i.kind, p.m, i.n, count(*) FROM invariants i JOIN posets p USING (poset_id) "
             "GROUP BY i.kind, p.m, i.n")}
+
+    def print_coverage(self, layout="dense"):
+        """Print what is stored as a grid: m down the side, with the number of
+        tree posets on m elements, n across, and for each kind one glyph per
+        cell for how much of it is stored.
+
+        layout: 'dense' (one run of glyphs per kind, the narrowest), 'split'
+        (two spaced-out grids side by side) or 'paired' (both kinds in one
+        two-character cell). Cells that are not complete are listed underneath
+        with exact counts. Use coverage() for the numbers themselves.
+        """
+        if layout not in ("dense", "split", "paired"):
+            raise ValueError("layout must be 'dense', 'split' or 'paired'")
+        cov = self.coverage()
+        if not cov:
+            print("Nothing is stored in %s." % self.path)
+            return
+        ramp, empty = _ramp()
+        kinds = ("local", "topological")
+        ms = sorted({m for _k, m, _n in cov})
+        ns = sorted({n for _k, _m, n in cov})
+        totals = {m: t for (_k, m, _n), (_c, t) in cov.items()}
+
+        def cell(m, n, kind):
+            return _glyph(cov.get((kind, m, n)), ramp, empty)
+
+        w_m = max(1, max(len(str(m)) for m in ms))
+        w_c = max(len("count"), max(len(str(t)) for t in totals.values()))
+        w_n = max(len(str(n)) for n in ns)
+        stub = lambda a, b: "%s  %s   " % (str(a).rjust(w_m), str(b).rjust(w_c))
+        caption = ("n = %d..%d" % (ns[0], ns[-1]) if len(ns) > 1 and ns == list(range(ns[0], ns[-1] + 1))
+                   else "n = " + ", ".join(map(str, ns)))
+        release = dict(self.conn.execute("SELECT key, value FROM meta")).get("release")
+        print("coverage  %s%s" % (self.path, "  (release %s)" % release if release else ""))
+        print("%s 100  %s 67-99  %s 34-66  %s 1-33  %s none" % (ramp[3], ramp[2], ramp[1], ramp[0], empty))
+        if layout == "dense":
+            print("columns are %s, left to right" % caption)
+            print()
+            bw = [max(len(ns), len(k)) for k in kinds]
+            ruler = "".join(str(n % 10) for n in ns)
+            print((" " * len(stub("m", "count")) + "  ".join(k.center(w) for k, w in zip(kinds, bw))).rstrip())
+            print((stub("m", "count") + "  ".join(ruler.center(w) for w in bw)).rstrip())
+            for m in ms:
+                print((stub(m, totals[m]) + "  ".join(
+                    "".join(cell(m, n, k) for n in ns).center(w) for k, w in zip(kinds, bw))).rstrip())
+        elif layout == "paired":
+            print(stub("m", "count") + "  ".join(("n=%d" % n).center(3) for n in ns)
+                  + "     (cells are local|topological)")
+            for m in ms:
+                print(stub(m, totals[m]) + "  ".join((cell(m, n, "local") + cell(m, n, "topological")).center(3)
+                                                     for n in ns))
+        else:
+            gap = " " * 6
+            n_head = "  ".join(str(n).rjust(w_n) for n in ns)
+            bw = max([len(n_head)] + [len(k) for k in kinds])
+            band = lambda m, k: "  ".join(cell(m, n, k).rjust(w_n) for n in ns).center(bw)
+            print((" " * len(stub("m", "count")) + kinds[0].center(bw) + gap + kinds[1].center(bw)).rstrip())
+            print(stub("m", "count") + n_head.center(bw) + gap + n_head.center(bw) + "     <- n")
+            for m in ms:
+                print((stub(m, totals[m]) + band(m, "local") + gap + band(m, "topological")).rstrip())
+        lines = []
+        for m in ms:
+            for n in ns:
+                parts = ["%s %d/%d" % (k, cov[k, m, n][0], cov[k, m, n][1]) for k in kinds
+                         if (k, m, n) in cov and cov[k, m, n][0] < cov[k, m, n][1]]
+                if parts:
+                    lines.append("  m=%d n=%d  %s" % (m, n, "   ".join(parts)))
+        if lines:
+            print("\nincomplete:")
+            for line in lines:
+                print(line)
+        else:
+            print("\nall stored cells complete")
+        nfun = self.conn.execute("SELECT count(*) FROM functions").fetchone()[0]
+        tsum = self.conn.execute("SELECT sum(elapsed) FROM invariants").fetchone()[0]
+        print("\n%d invariants stored (%d distinct functions, %s of computing)"
+              % (sum(c for c, _t in cov.values()), nfun, _duration(tsum or 0)))
 
     def check(self, predicate, kind="local", m=None, n=None):
         """[(m, idx, n)] for which predicate(P, n, m, idx, Z) is False."""

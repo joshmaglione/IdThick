@@ -9,8 +9,6 @@ description = "Representation zeta functions of forest quivers for SageMath"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "Joshua Maglione" }]
-# SageMath itself is required but is not installed by pip: install this
-# package into Sage's Python with `sage -pip install .`
 dependencies = ["numpy", "python-flint", "zstandard; python_version < '3.14'"]
 classifiers = [
     "Programming Language :: Python :: 3",
