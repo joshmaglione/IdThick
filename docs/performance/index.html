@@ -141,10 +141,10 @@
 <h2 id="engines">Engines<a class="headerlink" href="#engines" title="Permanent link">&para;</a></h2>
 <p>Two engines compute the rational functions; the <code>engine</code> option of each <a href="../rational-functions/">rational function</a> chooses between them.</p>
 <ul>
-<li><strong><code>'modular'</code></strong>: the computation runs in C on numbers modulo primes below <span class="arithmatex">$2^{31}$</span>, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, <code>ReconstructionError</code> is raised.</li>
-<li><strong><code>'flint'</code></strong>: exact rational functions over FLINT, with denominators kept as products of known factors. It handles every version, coarse and fine.</li>
+<li><strong><code>'modular'</code></strong>: the computation runs in C on numbers modulo primes below <span class="arithmatex">$2^{31}$</span>, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only (i.e. <code>fine = False</code>). Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, <code>ReconstructionError</code> is raised.</li>
+<li><strong><code>'flint'</code></strong>: exact rational functions over FLINT, with denominators kept as products of known factors.</li>
 </ul>
-<p>With <code>engine='auto'</code> (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same canonical rational function.</p>
+<p>With <code>engine='auto'</code> (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same rational function.</p>
 <p><code>verbose=True</code> shows the size of the computation and the engine chosen:</p>
 <pre><code class="language-python">sage: P = it.tree_poset(3, 0)
 sage: it.topological_zeta_function(P, 2, verbose=True, database=False)
@@ -162,7 +162,7 @@ numerator grid: plain, 1 x 13 (plain would be 1 x 13)
   prime 1: not yet (13 nonzero coefficients, 31 bits)
   prime 2: rational lift verified
 </code></pre>
-<p>When a database is available, the coarse local and topological zeta functions are read from it if stored, which is faster than either engine; <code>verbose=True</code> then says so.</p>
+<p>When a database is available, the local and topological zeta functions are read from it if stored, which is faster than either engine; <code>verbose=True</code> then says so.</p>
 <h2 id="threads">Threads<a class="headerlink" href="#threads" title="Permanent link">&para;</a></h2>
 <p>The modular engine spreads its work over <code>threads</code> threads, by default every core this process may use, or the number in the environment variable <code>IDTHICK_THREADS</code>. The flint engine uses one core.</p>
 <h2 id="compute_many">compute_many<a class="headerlink" href="#compute_many" title="Permanent link">&para;</a></h2>
@@ -174,7 +174,7 @@ numerator grid: plain, 1 x 13 (plain would be 1 x 13)
 <ul>
 <li><code>function</code>: <code>local_zeta_function</code>, <code>topological_zeta_function</code>, <code>forest_P_Igusa</code> or <code>reduced_zeta_function</code>. Default: <code>None</code>, meaning <code>local_zeta_function</code>.</li>
 <li><code>ncpus</code>: how many processes and threads to use. Default: <code>None</code>, meaning every core.</li>
-<li><code>big</code>: jobs whose lattice of bounded P-partitions has at least this many points run afterwards, one at a time with <code>ncpus</code> threads. Default: <code>4000</code>.</li>
+<li><code>big</code>: jobs whose lattice of bounded <span class="arithmatex">$P$</span>-partitions has at least this many points run afterwards, one at a time with <code>ncpus</code> threads. Default: <code>4000</code>.</li>
 <li><code>verbose</code>: if true, print how the jobs were split. Default: <code>False</code>.</li>
 </ul>
 <p>Any other keyword (<code>fine</code>, <code>engine</code>, <code>seed</code>, ...) is passed to <code>function</code>; <code>threads</code> cannot be given, since <code>compute_many</code> sets it.</p>
@@ -182,8 +182,10 @@ numerator grid: plain, 1 x 13 (plain would be 1 x 13)
 <h4 id="example-graphical-tree-posets-on-three-elements">Example (Graphical tree posets on three elements)<a class="headerlink" href="#example-graphical-tree-posets-on-three-elements" title="Permanent link">&para;</a></h4>
 <p>We compute the topological zeta functions of the three graphical tree posets on three elements at <span class="arithmatex">$n = 2$</span>, keyed by their labels.</p>
 <pre><code class="language-python">sage: jobs = [((3, i), P, 2) for i, P in enumerate(it.tree_posets(3))]
-sage: sorted((key, n) for key, n, Z in it.compute_many(jobs, it.topological_zeta_function))
-[((3, 0), 2), ((3, 1), 2), ((3, 2), 2)]
+sage: sorted(it.compute_many(jobs, it.topological_zeta_function))
+[((3, 0), 2, (4*s - 1)/(36*s^7 - 84*s^6 + 69*s^5 - 24*s^4 + 3*s^3)),
+ ((3, 1), 2, 1/(9*s^6 - 21*s^5 + 15*s^4 - 3*s^3)),
+ ((3, 2), 2, 1/(36*s^6 - 66*s^5 + 36*s^4 - 6*s^3))]
 </code></pre>
 <h2 id="clear_cache">clear_cache<a class="headerlink" href="#clear_cache" title="Permanent link">&para;</a></h2>
 <p>The <code>clear_cache</code> forgets the cached data behind recent computations.</p>

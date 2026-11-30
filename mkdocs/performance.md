@@ -4,10 +4,10 @@
 
 Two engines compute the rational functions; the `engine` option of each [rational function](rational-functions.md) chooses between them.
 
-- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only. Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
-- **`'flint'`**: exact rational functions over FLINT, with denominators kept as products of known factors. It handles every version, coarse and fine.
+- **`'modular'`**: the computation runs in C on numbers modulo primes below $2^{31}$, with vector instructions and several threads, and the rational function is reconstructed from its values. It handles the coarse versions only (i.e. `fine = False`). Every result is checked at random points modulo a prime that played no part in computing it. If the reconstruction cannot be completed, `ReconstructionError` is raised.
+- **`'flint'`**: exact rational functions over FLINT, with denominators kept as products of known factors.
 
-With `engine='auto'` (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same canonical rational function.
+With `engine='auto'` (the default), IdThick uses the modular engine when it applies and the computation is not tiny, and the flint engine otherwise. Both return the same rational function.
 
 `verbose=True` shows the size of the computation and the engine chosen:
 
@@ -29,7 +29,7 @@ numerator grid: plain, 1 x 13 (plain would be 1 x 13)
   prime 2: rational lift verified
 ```
 
-When a database is available, the coarse local and topological zeta functions are read from it if stored, which is faster than either engine; `verbose=True` then says so.
+When a database is available, the local and topological zeta functions are read from it if stored, which is faster than either engine; `verbose=True` then says so.
 
 ## Threads
 
@@ -45,7 +45,7 @@ and keyword arguments
 
 - `function`: `local_zeta_function`, `topological_zeta_function`, `forest_P_Igusa` or `reduced_zeta_function`. Default: `None`, meaning `local_zeta_function`.
 - `ncpus`: how many processes and threads to use. Default: `None`, meaning every core.
-- `big`: jobs whose lattice of bounded P-partitions has at least this many points run afterwards, one at a time with `ncpus` threads. Default: `4000`.
+- `big`: jobs whose lattice of bounded $P$-partitions has at least this many points run afterwards, one at a time with `ncpus` threads. Default: `4000`.
 - `verbose`: if true, print how the jobs were split. Default: `False`.
 
 Any other keyword (`fine`, `engine`, `seed`, ...) is passed to `function`; `threads` cannot be given, since `compute_many` sets it.
@@ -58,8 +58,10 @@ We compute the topological zeta functions of the three graphical tree posets on 
 
 ```python
 sage: jobs = [((3, i), P, 2) for i, P in enumerate(it.tree_posets(3))]
-sage: sorted((key, n) for key, n, Z in it.compute_many(jobs, it.topological_zeta_function))
-[((3, 0), 2), ((3, 1), 2), ((3, 2), 2)]
+sage: sorted(it.compute_many(jobs, it.topological_zeta_function))
+[((3, 0), 2, (4*s - 1)/(36*s^7 - 84*s^6 + 69*s^5 - 24*s^4 + 3*s^3)),
+ ((3, 1), 2, 1/(9*s^6 - 21*s^5 + 15*s^4 - 3*s^3)),
+ ((3, 2), 2, 1/(36*s^6 - 66*s^5 + 36*s^4 - 6*s^3))]
 ```
 
 ## clear_cache
