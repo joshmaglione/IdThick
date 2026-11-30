@@ -1,13 +1,11 @@
 # Database
 
-IdThick's database holds precomputed coarse local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). It has two uses:
+IdThick's database, publicly available on Zenodo, holds precomputed local and topological zeta functions of the graphical tree posets $P_{m,\mathrm{idx}}$ (see [Posets](posets.md#graphical-tree-posets-and-their-labels)). It has two uses:
 
-- **Speed.** When a database is available, `local_zeta_function` and `topological_zeta_function` read a stored function instead of computing it, which takes milliseconds.
+- **Speed.** When a database is available, `local_zeta_function` and `topological_zeta_function` read a stored function instead of computing it.
 - **Exploration.** The data can be searched for patterns and used to test conjectures; see [Exploring the database](database-tutorial.md).
 
-## What the database holds
-
-Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all graphical tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of graphical tree posets on $m$ elements, and $n$ runs across from 1 to 10. This is how [`.print_coverage`](#print_coverage) shows a database.
+Every graphical tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and $n$, the functions of all graphical tree posets on $m$ elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here $m$ runs down the side, next to the number of graphical tree posets on $m$ elements, and $n$ runs across from 1 to 10. (This is how [`.print_coverage`](#print_coverage) shows the database.)
 
 ```text
                 local     topological
@@ -27,38 +25,14 @@ Every graphical tree poset with at most 13 elements is stored (2,899,885 posets)
 13  2266502   ··········   ██········
 ```
 
-## Getting a database
-
-The database, `IdThick.db`, will be published on Zenodo. `download_database` fetches it and puts it where IdThick looks for it; a database file you already have can be used from anywhere with [`set_database`](#set_database).
-
 ## download_database
 
 The `download_database` downloads the database from Zenodo and returns the path of the file, given keyword argument
 
 - `folder`: where to save it. Default: `None`, meaning the data folder `~/.sage/idthick` (more precisely `$DOT_SAGE/idthick`), where the zeta functions and `Database()` look. If you save it anywhere else, point to it with [`set_database`](#set_database) or the environment variable `IDTHICK_DB`.
 
-!!! note
-    The database is not published yet. <!-- TODO: remove once it is on Zenodo -->
-
 The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.
 
-#### Example (Downloading)
-
-We download the database into the data folder.
-
-```python
-sage: it.download_database()
-```
-
-## Which database is used
-
-The zeta functions, and `Database()` with no argument, use the first of:
-
-1. the file chosen with `set_database`;
-2. the environment variable `IDTHICK_DB`;
-3. `IdThick.db` in `~/.sage/idthick`.
-
-A poset is matched by the canonical form of its Hasse diagram, so it is found under any labelling. A stored function is exactly what a computation would return. Anything not stored is computed as usual.
 
 ## set_database
 
@@ -87,22 +61,32 @@ We look at the database in use.
 
 ```python
 sage: it.database_info()
-{'path': '/Users/you/.sage/idthick/IdThick.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
+{'path': '.../.sage/idthick/IdThick.db',
+ 'searched': 'set_database(), IDTHICK_DB, then IdThick.db in .../.sage/idthick',
+ 'release': '1.0',
+ 'built': '2026-11-17',
+ 'source': None,
+ 'largest_m': 13,
+ 'rows': 6934411,
+ 'functions': 4337495}
 ```
 
 ## Database
 
 The `Database` opens a database for reading, given argument
 
-- `path`: the database file. Default: `None`, meaning the file the zeta functions use (see [Which database is used](#which-database-is-used)). If lookups are turned off, it still opens `IDTHICK_DB` or the file in `~/.sage/idthick`.
+- `path`: the database file string. Default: `None`, meaning the to use the first of
+    1. the file chosen with `set_database`;
+    2. the environment variable `IDTHICK_DB`;
+    3. `IdThick.db` in `~/.sage/idthick`. 
 
 Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the whole database is quick to use. The file is opened read-only and never changed.
 
 Two keyword arguments recur below:
 
-- `kind`: `'local'` (the coarse local zeta function) or `'topological'` (the coarse topological zeta function). Default: `'local'`.
+- `kind`: `'local'` or `'topological'` (for the local or topological zeta functions). Default: `'local'`.
 - `form`: how a function is returned. Default: `'sage'`.
-    - `'sage'`: a Sage rational function, in the same ring as `local_zeta_function` or `topological_zeta_function` returns;
+    - `'sage'`: a Sage rational function;
     - `'factored'`: the numerator and a `Factorization` of the denominator, as with `factored=True`;
     - `'flint'`: the numerator and denominator as python-flint polynomials;
     - `'raw'`: the numerator as a dict of coefficients and the denominator's factor list, as stored. This is the fastest.
