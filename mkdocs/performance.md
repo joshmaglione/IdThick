@@ -12,7 +12,6 @@ With `engine='auto'` (the default), IdThick uses the modular engine when it appl
 `verbose=True` shows the size of the computation and the engine chosen:
 
 ```python
-sage: import idthick as it
 sage: P = it.tree_poset(3, 0)
 sage: it.topological_zeta_function(P, 2, verbose=True, database=False)
 |L| = 12, 18 covers, 4 signatures; engine flint
@@ -38,21 +37,26 @@ The modular engine spreads its work over `threads` threads, by default every cor
 
 ## compute_many
 
-Computes many zeta functions at once and yields `(key, n, Z)` for every job, as the results arrive (not in order).
+The `compute_many` computes many rational functions at once and yields `(key, n, Z)` for every job, as the results arrive (not in order), given argument
 
-Small jobs run in separate processes with one thread each, which keeps every core busy even when each job is tiny (and the flint engine, which uses one core, would otherwise leave the rest idle). Large jobs then run one at a time, each with every core.
+- `jobs`: an iterable of `(P, n)` or `(key, P, n)`; `key` is anything you like, and is `None` if left out
 
-- `jobs`: an iterable of `(P, n)` or `(key, P, n)`; `key` is anything you like, and is `None` if left out.
+and keyword arguments
+
 - `function`: `local_zeta_function`, `topological_zeta_function`, `forest_P_Igusa` or `reduced_zeta_function`. Default: `None`, meaning `local_zeta_function`.
 - `ncpus`: how many processes and threads to use. Default: `None`, meaning every core.
 - `big`: jobs whose lattice of bounded P-partitions has at least this many points run afterwards, one at a time with `ncpus` threads. Default: `4000`.
 - `verbose`: if true, print how the jobs were split. Default: `False`.
-- any other keyword (`fine`, `engine`, `seed`, ...) is passed to `function`. `threads` cannot be given, since `compute_many` sets it.
 
-### Example
+Any other keyword (`fine`, `engine`, `seed`, ...) is passed to `function`; `threads` cannot be given, since `compute_many` sets it.
+
+Small jobs run in separate processes with one thread each, which keeps every core busy even when each job is tiny (and the flint engine, which uses one core, would otherwise leave the rest idle). Large jobs then run one at a time, each with every core.
+
+#### Example (Tree posets on three elements)
+
+We compute the topological zeta functions of the three tree posets on three elements at $n = 2$, keyed by their labels.
 
 ```python
-sage: import idthick as it
 sage: jobs = [((3, i), P, 2) for i, P in enumerate(it.tree_posets(3))]
 sage: sorted((key, n) for key, n, Z in it.compute_many(jobs, it.topological_zeta_function))
 [((3, 0), 2), ((3, 1), 2), ((3, 2), 2)]
@@ -60,14 +64,15 @@ sage: sorted((key, n) for key, n, Z in it.compute_many(jobs, it.topological_zeta
 
 ## clear_cache
 
-Forgets the cached data behind recent computations.
+The `clear_cache` forgets the cached data behind recent computations.
 
-IdThick keeps the C kernel's data for the posets it has worked on recently, so repeated calls on the same poset do not rebuild it. Large ones are big (a topological computation with 3.7 million lattice points holds about 0.7 GB), so the cache keeps at most 16 of them and about 1 GB in all, the least recently used going first; the environment variable `IDTHICK_CACHE_MB` sets the size in megabytes. `clear_cache()` empties it.
+IdThick keeps the C kernel's data for the posets it has worked on recently, so repeated calls on the same poset do not rebuild it. Large ones are big (a topological computation with 3.7 million lattice points holds about 0.7 GB), so the cache keeps at most 16 of them and about 1 GB in all, the least recently used going first; the environment variable `IDTHICK_CACHE_MB` sets the size in megabytes.
 
-### Example
+#### Example (Emptying the cache)
+
+We empty the cache.
 
 ```python
-sage: import idthick as it
 sage: it.clear_cache()
 ```
 

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://joshmaglione.com/IdThick/database-format/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>File format - IdThick</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/font-awesome.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/styles/github.min.css">
+
+        <script src="../js/jquery-3.7.0.min.js" defer></script>
+        <script src="../js/bootstrap.min.js" defer></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/highlight.min.js"></script>
+        <script>hljs.initHighlightingOnLoad();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">IdThick</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="navitem">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                            <li class="navitem">
+                                <a href="../rational-functions/" class="nav-link">Rational functions</a>
+                            </li>
+                            <li class="navitem">
+                                <a href="../posets/" class="nav-link">Posets</a>
+                            </li>
+                            <li class="dropdown active">
+                                <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Database <b class="caret"></b></a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="../database/" class="dropdown-item">Reference</a>
+</li>
+                                    
+<li>
+    <a href="../database-tutorial/" class="dropdown-item">Exploring the data</a>
+</li>
+                                    
+<li>
+    <a href="./" class="dropdown-item active">File format</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="navitem">
+                                <a href="../performance/" class="nav-link">Performance</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-toggle="modal" data-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+
+                      <!-- -->
+                            <!-- <li class="nav-item">
+                                <a rel="prev" href="../database-tutorial/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li> -->
+                            <!-- <li class="nav-item">
+                                <a rel="next" href="../performance/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li> -->
+                        <!-- -->
+                            <li class="nav-item">
+                                <a href="https://github.com/joshmaglione/IdThick" class="nav-link"><i class="fa fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-light navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-toggle="collapse" data-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-secondary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-level="1"><a href="#database-file-format" class="nav-link">Database file format</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-level="2"><a href="#the-rows-view" class="nav-link">The rows view</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#tables" class="nav-link">Tables</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#how-functions-are-stored" class="nav-link">How functions are stored</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="database-file-format">Database file format<a class="headerlink" href="#database-file-format" title="Permanent link">&para;</a></h1>
+<p>A database is an SQLite file. This page describes its tables, for writing your own queries through <a href="../database/#conn"><code>Database.conn</code></a> or any SQLite tool. For most questions the <code>rows</code> view is all you need.</p>
+<p>The layout has a version number, <code>schema_version</code> in the <code>meta</code> table; this page describes version 2. IdThick reads only the version it was written for, and refuses other files with a message saying which version they are.</p>
+<h2 id="the-rows-view">The rows view<a class="headerlink" href="#the-rows-view" title="Permanent link">&para;</a></h2>
+<p>One row per stored entry, joining the tables below. This is what <a href="../database/#rows"><code>Database.rows</code></a> and <a href="../database/#record"><code>Database.record</code></a> return.</p>
+<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed, cpu and code -->
+
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m</code>, <code>idx</code></td>
+<td>the label of the tree poset <span class="arithmatex">$P_{m,\mathrm{idx}}$</span></td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>the value of <span class="arithmatex">$n$</span></td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>'local'</code> or <code>'topological'</code></td>
+</tr>
+<tr>
+<td><code>fn_id</code></td>
+<td>the id of the function; shared by entries with the same function</td>
+</tr>
+<tr>
+<td><code>fingerprint</code></td>
+<td>a hash of the function</td>
+</tr>
+<tr>
+<td><code>num_terms</code></td>
+<td>the number of terms of the numerator</td>
+</tr>
+<tr>
+<td><code>num_deg_q</code>, <code>num_deg_t</code></td>
+<td>the degrees of the numerator in <span class="arithmatex">$q$</span> and <span class="arithmatex">$t$</span> (for topological functions, <code>num_deg_t</code> is the degree in <span class="arithmatex">$s$</span>)</td>
+</tr>
+<tr>
+<td><code>den_deg_q</code>, <code>den_deg_t</code></td>
+<td>the same for the denominator</td>
+</tr>
+<tr>
+<td><code>fe_sign</code></td>
+<td>for local functions, the sign of the functional equation, or <code>NULL</code> if there is none</td>
+</tr>
+<tr>
+<td><code>engine</code></td>
+<td>the engine that computed it</td>
+</tr>
+<tr>
+<td><code>threads</code></td>
+<td>the threads it used</td>
+</tr>
+<tr>
+<td><code>elapsed</code>, <code>cpu</code></td>
+<td>the wall-clock and CPU time of the computation, in seconds</td>
+</tr>
+<tr>
+<td><code>computed_at</code></td>
+<td>when it was computed (UTC)</td>
+</tr>
+<tr>
+<td><code>cpu_model</code></td>
+<td>the CPU it was computed on</td>
+</tr>
+<tr>
+<td><code>code</code></td>
+<td>the version of the code that computed it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h2>
+<h3 id="posets">posets<a class="headerlink" href="#posets" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>poset_id</code></td>
+<td>primary key</td>
+</tr>
+<tr>
+<td><code>m</code>, <code>idx</code></td>
+<td>the label; unique</td>
+</tr>
+<tr>
+<td><code>arcs</code></td>
+<td>the Hasse diagram as JSON pairs <code>[a, b]</code>, <span class="arithmatex">$a &lt; b$</span>, on <span class="arithmatex">$0, \dots, m-1$</span>, after canonical relabelling</td>
+</tr>
+</tbody>
+</table>
+<p>Indexed by <code>(m, idx)</code> and by <code>(m, arcs)</code>; the second is how a poset is found by its shape.</p>
+<h3 id="invariants">invariants<a class="headerlink" href="#invariants" title="Permanent link">&para;</a></h3>
+<p>One row per stored entry.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>poset_id</code>, <code>n</code>, <code>kind</code></td>
+<td>the entry; together the primary key. <code>kind</code> is 0 for local and 1 for topological</td>
+</tr>
+<tr>
+<td><code>fn_id</code></td>
+<td>the function (see <code>functions</code>)</td>
+</tr>
+<tr>
+<td><code>engine</code>, <code>threads</code>, <code>elapsed</code>, <code>cpu</code>, <code>code</code></td>
+<td>as in the <code>rows</code> view</td>
+</tr>
+<tr>
+<td><code>computed_at</code></td>
+<td>when it was computed, in seconds since 1970 (UTC)</td>
+</tr>
+<tr>
+<td><code>machine_id</code></td>
+<td>the machine (see <code>machines</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Also indexed by <code>fn_id</code>.</p>
+<h3 id="functions">functions<a class="headerlink" href="#functions" title="Permanent link">&para;</a></h3>
+<p>One row per distinct function.</p>
+<!-- TODO: confirm digest, num_bits, fe_q and fe_t -->
+
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fn_id</code></td>
+<td>primary key</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td>0 for local, 1 for topological</td>
+</tr>
+<tr>
+<td><code>digest</code></td>
+<td>a hash of the function, unique</td>
+</tr>
+<tr>
+<td><code>fingerprint</code></td>
+<td>a hash of the function, indexed</td>
+</tr>
+<tr>
+<td><code>num</code>, <code>den</code></td>
+<td>the numerator and denominator, encoded as below</td>
+</tr>
+<tr>
+<td><code>num_terms</code>, <code>num_bits</code></td>
+<td>the number of terms of the numerator and the size of its coefficients in bits</td>
+</tr>
+<tr>
+<td><code>num_deg_q</code>, <code>num_deg_t</code>, <code>den_deg_q</code>, <code>den_deg_t</code></td>
+<td>degrees, as in the <code>rows</code> view</td>
+</tr>
+<tr>
+<td><code>fe_sign</code>, <code>fe_q</code>, <code>fe_t</code></td>
+<td>the functional equation, if any: its sign and exponents</td>
+</tr>
+</tbody>
+</table>
+<h3 id="machines">machines<a class="headerlink" href="#machines" title="Permanent link">&para;</a></h3>
+<p>The machines the functions were computed on: operating system and release, architecture, CPU, number of cores, and the versions of Python, Sage and FLINT. The <code>hostname</code> column is empty.</p>
+<h3 id="meta">meta<a class="headerlink" href="#meta" title="Permanent link">&para;</a></h3>
+<p>Key–value pairs: <code>schema_version</code>, <code>release</code>, <code>release_built</code>, <code>release_source</code> (when known), <code>kinds</code>, <code>substitution</code> and <code>created_at</code>. <a href="../database/#database_info"><code>database_info</code></a> reports the release fields.</p>
+<h2 id="how-functions-are-stored">How functions are stored<a class="headerlink" href="#how-functions-are-stored" title="Permanent link">&para;</a></h2>
+<p>Every function <span class="arithmatex">$Z = N/D$</span> is stored in canonical form: integer coefficients, no common integer factor, and a denominator with positive leading coefficient.</p>
+<ul>
+<li><strong>Numerator:</strong> expanded, as a compact list of integer coefficients, usually compressed with zstd. <code>Database.function(fn_id, form='raw')</code> returns it as a dict from exponents to coefficients: <code>{(i, j): c}</code> for <span class="arithmatex">$c\,q^i t^j$</span> (local) or <code>{j: c}</code> for <span class="arithmatex">$c\,s^j$</span> (topological).</li>
+<li>
+<p><strong>Denominator:</strong> as its factorization, which always has the form</p>
+<table>
+<thead>
+<tr>
+<th>kind</th>
+<th>denominator</th>
+<th><code>form='raw'</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>local</td>
+<td><span class="arithmatex">$c\, q^E t^F \prod \Phi_d(q^a t^b)^e$</span>, with <span class="arithmatex">$a, b$</span> coprime</td>
+<td><code>(c, E, F, [(a, b, d, e), ...])</code></td>
+</tr>
+<tr>
+<td>topological</td>
+<td><span class="arithmatex">$c\, s^K \prod (b s - a)^e$</span>, with <span class="arithmatex">$a, b$</span> coprime and <span class="arithmatex">$b &gt; 0$</span></td>
+<td><code>(c, K, [(a, b, e), ...])</code></td>
+</tr>
+</tbody>
+</table>
+<p>where <span class="arithmatex">$\Phi_d$</span> is the <span class="arithmatex">$d$</span>-th cyclotomic polynomial.</p>
+</li>
+</ul>
+<p>So the real poles and their orders can be read off the denominator without building the function, which is what <a href="../database/#poles"><code>Database.poles</code></a> does: <span class="arithmatex">$\Phi_1(q^a t^b)^e$</span> is a pole at <span class="arithmatex">$s = a/b$</span> of order <span class="arithmatex">$e$</span> (with <span class="arithmatex">$t = q^{-s}$</span>), and likewise <span class="arithmatex">$(bs - a)^e$</span> and <span class="arithmatex">$s^K$</span>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js" defer></script>
+        <script src="../search/main.js" defer></script>
+        <!-- Load KaTeX -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css" integrity="sha384-AfEj0r4/OFrOo5t7NnNe46zW/tFgW6x/bCJG8FqQCEo3+Aro6EYUG4+cU+KJWu/X" crossorigin="anonymous">
+
+        <!-- The loading of KaTeX is deferred to speed up page rendering -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.js" integrity="sha384-g7c+Jr9ZivxKLnZTDUhnkOnsh30B4H0rpLUpJ4jAIKs4fnJI+sEnkvrMWph2EDg4" crossorigin="anonymous"></script>
+
+        <!-- To automatically render math in text elements, include the auto-render extension: -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/contrib/auto-render.min.js" integrity="sha384-mll67QQFJfxn0IYznZYonOWZ644AWYC+Pt2cHqMaRhXVrursRwvLnLaebdGIlYNa" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+            {left: '$\n', right: '$', display: false},
+            {left: '$', right: '$', display: false}, 
+            {left: '\\[\n', right: '\\]', display: true},
+            {left: '\\[', right: '\\]', display: true}
+            ]
+        });"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

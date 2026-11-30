@@ -5,7 +5,6 @@ This page walks through looking at the data and testing a conjecture on it. It a
 ## Opening it
 
 ```python
-sage: import idthick as it
 sage: db = it.Database()
 ```
 

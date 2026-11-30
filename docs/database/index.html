@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://joshmaglione.com/IdThick/database/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Reference - IdThick</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/font-awesome.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/styles/github.min.css">
+
+        <script src="../js/jquery-3.7.0.min.js" defer></script>
+        <script src="../js/bootstrap.min.js" defer></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/10.5.0/highlight.min.js"></script>
+        <script>hljs.initHighlightingOnLoad();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">IdThick</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbar-collapse">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="navitem">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                            <li class="navitem">
+                                <a href="../rational-functions/" class="nav-link">Rational functions</a>
+                            </li>
+                            <li class="navitem">
+                                <a href="../posets/" class="nav-link">Posets</a>
+                            </li>
+                            <li class="dropdown active">
+                                <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Database <b class="caret"></b></a>
+                                <ul class="dropdown-menu">
+                                    
+<li>
+    <a href="./" class="dropdown-item active">Reference</a>
+</li>
+                                    
+<li>
+    <a href="../database-tutorial/" class="dropdown-item">Exploring the data</a>
+</li>
+                                    
+<li>
+    <a href="../database-format/" class="dropdown-item">File format</a>
+</li>
+                                </ul>
+                            </li>
+                            <li class="navitem">
+                                <a href="../performance/" class="nav-link">Performance</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ml-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-toggle="modal" data-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+
+                      <!-- -->
+                            <!-- <li class="nav-item">
+                                <a rel="prev" href="../posets/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li> -->
+                            <!-- <li class="nav-item">
+                                <a rel="next" href="../database-tutorial/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li> -->
+                        <!-- -->
+                            <li class="nav-item">
+                                <a href="https://github.com/joshmaglione/IdThick" class="nav-link"><i class="fa fa-github"></i> GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-light navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-toggle="collapse" data-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-secondary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-level="1"><a href="#database" class="nav-link">Database</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-level="2"><a href="#what-the-full-database-holds" class="nav-link">What the full database holds</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#getting-a-database" class="nav-link">Getting a database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#download_database" class="nav-link">download_database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#which-database-is-used" class="nav-link">Which database is used</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#set_database" class="nav-link">set_database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#database_info" class="nav-link">database_info</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#database_1" class="nav-link">Database</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#poset" class="nav-link">.poset</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#arcs" class="nav-link">.arcs</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#invariant" class="nav-link">.invariant</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#poles" class="nav-link">.poles</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#record" class="nav-link">.record</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#rows" class="nav-link">.rows</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#coverage" class="nav-link">.coverage</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#print_coverage" class="nav-link">.print_coverage</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#same_function" class="nav-link">.same_function</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#check" class="nav-link">.check</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#function" class="nav-link">.function</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#function_poles" class="nav-link">.function_poles</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#conn" class="nav-link">.conn</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-level="2"><a href="#close" class="nav-link">.close</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="database">Database<a class="headerlink" href="#database" title="Permanent link">&para;</a></h1>
+<p>IdThick's databases hold precomputed coarse local and topological zeta functions of the tree posets <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> (see <a href="../posets/#tree-posets-and-their-labels">Posets</a>). They have two uses:</p>
+<ul>
+<li><strong>Speed.</strong> When a database is available, <code>local_zeta_function</code> and <code>topological_zeta_function</code> read a stored function instead of computing it, which takes milliseconds.</li>
+<li><strong>Exploration.</strong> The data can be searched for patterns and used to test conjectures; see <a href="../database-tutorial/">Exploring the database</a>.</li>
+</ul>
+<p>There are two databases: the full one, with every computed function, and a smaller lite one. <!-- TODO: what the lite database holds --></p>
+<h2 id="what-the-full-database-holds">What the full database holds<a class="headerlink" href="#what-the-full-database-holds" title="Permanent link">&para;</a></h2>
+<p>Every tree poset with at most 13 elements is stored (2,899,885 posets). For each kind and <span class="arithmatex">$n$</span>, the functions of all tree posets on <span class="arithmatex">$m$</span> elements are stored wherever a cell is filled (█) below: 6,934,411 entries in all, sharing 4,337,495 distinct functions. Here <span class="arithmatex">$m$</span> runs down the side, next to the number of tree posets on <span class="arithmatex">$m$</span> elements, and <span class="arithmatex">$n$</span> runs across from 1 to 10. This is how <a href="#print_coverage"><code>.print_coverage</code></a> shows a database.</p>
+<pre><code class="language-text">                local     topological
+ m    count   1234567890   1234567890
+ 1        1   ██████████   ██████████
+ 2        1   ██████████   ██████████
+ 3        3   ██████████   ██████████
+ 4        8   ██████████   ██████████
+ 5       27   ██████████   ██████████
+ 6       91   ██████····   ██████████
+ 7      350   ████······   ██████████
+ 8     1376   ███·······   ████████··
+ 9     5743   ██········   ███████···
+10    24635   ██········   ██████····
+11   108968   ██········   ████······
+12   492180   █·········   ██········
+13  2266502   ··········   ██········
+</code></pre>
+<h2 id="getting-a-database">Getting a database<a class="headerlink" href="#getting-a-database" title="Permanent link">&para;</a></h2>
+<p>The databases will be published on Zenodo. <code>download_database</code> fetches one and puts it where IdThick looks for it; a database you already have can be used from anywhere with <a href="#set_database"><code>set_database</code></a>.</p>
+<h2 id="download_database">download_database<a class="headerlink" href="#download_database" title="Permanent link">&para;</a></h2>
+<p>The <code>download_database</code> downloads the lite or full database from Zenodo and returns the path of the file, given keyword arguments</p>
+<ul>
+<li><code>which</code>: <code>'lite'</code> or <code>'full'</code>. Default: <code>'lite'</code>.</li>
+<li><code>folder</code>: where to save it. Default: <code>None</code>, meaning the data folder <code>~/.sage/idthick</code> (more precisely <code>$DOT_SAGE/idthick</code>), where the zeta functions and <code>Database()</code> look. If you save it anywhere else, point to it with <a href="#set_database"><code>set_database</code></a> or the environment variable <code>IDTHICK_DB</code>.</li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The databases are not published yet. <!-- TODO: remove once they are on Zenodo --></p>
+</div>
+<p>The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.</p>
+<h4 id="example-lite-database">Example (Lite database)<a class="headerlink" href="#example-lite-database" title="Permanent link">&para;</a></h4>
+<p>We download the lite database into the data folder.</p>
+<pre><code class="language-python">sage: it.download_database(&quot;lite&quot;)
+</code></pre>
+<h2 id="which-database-is-used">Which database is used<a class="headerlink" href="#which-database-is-used" title="Permanent link">&para;</a></h2>
+<p>The zeta functions, and <code>Database()</code> with no argument, use the first of:</p>
+<ol>
+<li>the file chosen with <code>set_database</code>;</li>
+<li>the environment variable <code>IDTHICK_DB</code>;</li>
+<li><code>IdThick-full.db</code>, then <code>IdThick-lite.db</code>, in <code>~/.sage/idthick</code>.</li>
+</ol>
+<p>A poset is matched by the canonical form of its Hasse diagram, so it is found under any labelling. A stored function is exactly what a computation would return. Anything not stored is computed as usual.</p>
+<h2 id="set_database">set_database<a class="headerlink" href="#set_database" title="Permanent link">&para;</a></h2>
+<p>The <code>set_database</code> chooses the database that the coarse <code>local_zeta_function</code> and <code>topological_zeta_function</code> read from, given argument</p>
+<ul>
+<li><code>path</code>: a file name; <code>None</code> to go back to finding one as above; <code>False</code> to turn lookups off. Default: <code>None</code>.</li>
+</ul>
+<h4 id="example-turning-lookups-off">Example (Turning lookups off)<a class="headerlink" href="#example-turning-lookups-off" title="Permanent link">&para;</a></h4>
+<p>We turn lookups off, so that the zeta functions are always computed, and then go back to finding a database.</p>
+<pre><code class="language-python">sage: it.set_database(False)
+sage: it.database_info()[&quot;path&quot;] is None
+True
+sage: it.set_database(None)
+</code></pre>
+<h2 id="database_info">database_info<a class="headerlink" href="#database_info" title="Permanent link">&para;</a></h2>
+<p>The <code>database_info</code> returns a dict saying which database lookups use and what it holds: its path (<code>None</code> if there is none), where IdThick searched, its release, build date and source, the largest <span class="arithmatex">$m$</span> it covers, and its numbers of entries and distinct functions.</p>
+<h4 id="example-full-database">Example (Full database)<a class="headerlink" href="#example-full-database" title="Permanent link">&para;</a></h4>
+<p>We look at the database in use, here the full one.</p>
+<pre><code class="language-python">sage: it.database_info()
+{'path': '/Users/you/.sage/idthick/IdThick-full.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick-full.db and IdThick-lite.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
+</code></pre>
+<h2 id="database_1">Database<a class="headerlink" href="#database_1" title="Permanent link">&para;</a></h2>
+<p>The <code>Database</code> opens a database for reading, given argument</p>
+<ul>
+<li><code>path</code>: the database file. Default: <code>None</code>, meaning the file the zeta functions use (see <a href="#which-database-is-used">Which database is used</a>). If lookups are turned off, it still opens <code>IDTHICK_DB</code> or the file in <code>~/.sage/idthick</code>.</li>
+</ul>
+<p>Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the full database is quick to use. The file is opened read-only and never changed.</p>
+<p>Two keyword arguments recur below:</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> (the coarse local zeta function) or <code>'topological'</code> (the coarse topological zeta function). Default: <code>'local'</code>.</li>
+<li><code>form</code>: how a function is returned. Default: <code>'sage'</code>.<ul>
+<li><code>'sage'</code>: a Sage rational function, in the same ring as <code>local_zeta_function</code> or <code>topological_zeta_function</code> returns;</li>
+<li><code>'factored'</code>: the numerator and a <code>Factorization</code> of the denominator, as with <code>factored=True</code>;</li>
+<li><code>'flint'</code>: the numerator and denominator as python-flint polynomials;</li>
+<li><code>'raw'</code>: the numerator as a dict of coefficients and the denominator's factor list, as stored. This is the fastest.</li>
+</ul>
+</li>
+</ul>
+<h4 id="example-opening">Example (Opening)<a class="headerlink" href="#example-opening" title="Permanent link">&para;</a></h4>
+<p>We open the database that the zeta functions use; the examples below use this <code>db</code>.</p>
+<pre><code class="language-python">sage: db = it.Database()
+</code></pre>
+<h2 id="poset">.poset<a class="headerlink" href="#poset" title="Permanent link">&para;</a></h2>
+<p>The <code>.poset</code> method returns <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> as a Sage poset, as stored, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+</ul>
+<h4 id="example-a-tree-on-four-elements">Example (A tree on four elements)<a class="headerlink" href="#example-a-tree-on-four-elements" title="Permanent link">&para;</a></h4>
+<p>We read <span class="arithmatex">$P_{4,5}$</span> from the database.</p>
+<pre><code class="language-python">sage: db.poset(4, 5).cover_relations()
+[[1, 3], [0, 3], [3, 2]]
+</code></pre>
+<h2 id="arcs">.arcs<a class="headerlink" href="#arcs" title="Permanent link">&para;</a></h2>
+<p>The <code>.arcs</code> method returns the Hasse diagram of <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> as pairs <span class="arithmatex">$(a, b)$</span>, <span class="arithmatex">$a &lt; b$</span>, on <span class="arithmatex">$0, \dots, m-1$</span>, without building a Sage poset, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+</ul>
+<h4 id="example-a-tree-on-four-elements_1">Example (A tree on four elements)<a class="headerlink" href="#example-a-tree-on-four-elements_1" title="Permanent link">&para;</a></h4>
+<p>We read the Hasse diagram of <span class="arithmatex">$P_{4,5}$</span>.</p>
+<pre><code class="language-python">sage: db.arcs(4, 5)
+((0, 3), (1, 3), (3, 2))
+</code></pre>
+<h2 id="invariant">.invariant<a class="headerlink" href="#invariant" title="Permanent link">&para;</a></h2>
+<p>The <code>.invariant</code> method returns the stored zeta function of <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> at <code>n</code>, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+<li><code>n</code>: a positive integer</li>
+</ul>
+<p>and keyword arguments</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code>. Default: <code>'local'</code>.</li>
+<li><code>form</code>: see <a href="#database">above</a>. Default: <code>'sage'</code>.</li>
+</ul>
+<p>It raises <code>KeyError</code> if the function is not stored.</p>
+<h4 id="example-local-and-topological">Example (Local and topological)<a class="headerlink" href="#example-local-and-topological" title="Permanent link">&para;</a></h4>
+<p>We read the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 1$</span>, and its topological zeta function at <span class="arithmatex">$n = 2$</span>.</p>
+<pre><code class="language-python">sage: db.invariant(4, 5, 1)
+1/(t^9 - 2*t^8 + t^7 - t^6 + t^5 + t^4 - t^3 + t^2 - 2*t + 1)
+sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;)
+1/(144*s^8 - 372*s^7 + 324*s^6 - 108*s^5 + 12*s^4)
+</code></pre>
+<h4 id="example-forms">Example (Forms)<a class="headerlink" href="#example-forms" title="Permanent link">&para;</a></h4>
+<p>We read the same topological zeta function factored, and as stored.</p>
+<pre><code class="language-python">sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;factored&quot;)
+(1/12, s^4 * (s - 1)^2 * (3*s - 1) * (4*s - 1))
+sage: db.invariant(4, 5, 2, kind=&quot;topological&quot;, form=&quot;raw&quot;)
+({0: 1}, (12, 4, [(1, 1, 2), (1, 3, 1), (1, 4, 1)]))
+</code></pre>
+<p>In the raw form, the denominator <span class="arithmatex">$12s^4(s - 1)^2(3s - 1)(4s - 1)$</span> is stored as its constant <span class="arithmatex">$12$</span>, the power <span class="arithmatex">$4$</span> of <span class="arithmatex">$s$</span>, and one triple <span class="arithmatex">$(a, b, e)$</span> for each factor <span class="arithmatex">$(bs - a)^e$</span>.</p>
+<h2 id="poles">.poles<a class="headerlink" href="#poles" title="Permanent link">&para;</a></h2>
+<p>The <code>.poles</code> method returns the real poles of the stored zeta function with their orders, as a dict <code>{s: order}</code> in increasing <code>s</code>, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+<li><code>n</code>: a positive integer</li>
+</ul>
+<p>and keyword argument</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code>. Default: <code>'local'</code>.</li>
+</ul>
+<p>The poles are read off the stored denominator, without building the function.</p>
+<h4 id="example-topological">Example (Topological)<a class="headerlink" href="#example-topological" title="Permanent link">&para;</a></h4>
+<p>We read off the poles of the topological zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>.</p>
+<pre><code class="language-python">sage: db.poles(4, 5, 2, kind=&quot;topological&quot;)
+{Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 1, Fraction(1, 1): 2}
+</code></pre>
+<p>So it has a pole of order <span class="arithmatex">$4$</span> at <span class="arithmatex">$s = 0$</span>, simple poles at <span class="arithmatex">$s = 1/4$</span> and <span class="arithmatex">$s = 1/3$</span>, and a double pole at <span class="arithmatex">$s = 1$</span>.</p>
+<h2 id="record">.record<a class="headerlink" href="#record" title="Permanent link">&para;</a></h2>
+<p>The <code>.record</code> method returns everything stored about one entry as a dict: the label, <code>n</code> and <code>kind</code>; the function's id, fingerprint and degrees; the sign of its functional equation (<code>None</code> if it has none); and how it was computed (engine, threads, time, date, CPU and code version). It is given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+<li><code>n</code>: a positive integer</li>
+</ul>
+<p>and keyword argument</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code>. Default: <code>'local'</code>.</li>
+</ul>
+<p>See <a href="../database-format/#the-rows-view">Database file format</a> for the fields.</p>
+<h4 id="example-a-local-zeta-function">Example (A local zeta function)<a class="headerlink" href="#example-a-local-zeta-function" title="Permanent link">&para;</a></h4>
+<p>We look at the record of the local zeta function of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 2$</span>.</p>
+<pre><code class="language-python">sage: db.record(4, 5, 2)
+{'m': 4, 'idx': 5, 'n': 2, 'kind': 'local', 'fn_id': 28, 'fingerprint': 3406757141415083279, 'num_terms': 1, 'num_deg_q': 0, 'num_deg_t': 0, 'den_deg_q': 4, 'den_deg_t': 18, 'fe_sign': 1, 'engine': 'modular', 'threads': 1, 'elapsed': 0.0015256404876708984, 'cpu': 0.0015259999999999996, 'computed_at': '2026-09-23 11:05:37', 'cpu_model': 'Apple M2', 'code': 'IdThickFast-aebef6813bf4 (git 3b15058)'}
+</code></pre>
+<h2 id="rows">.rows<a class="headerlink" href="#rows" title="Permanent link">&para;</a></h2>
+<p>The <code>.rows</code> method goes through the stored entries one at a time, as dicts with the same fields as <a href="#record"><code>.record</code></a>, given keyword arguments</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code>, <code>'topological'</code>, or <code>None</code> for both. Default: <code>None</code>.</li>
+<li><code>m</code>: only posets with <code>m</code> elements, or <code>None</code> for all. Default: <code>None</code>.</li>
+<li><code>n</code>: only this <code>n</code>, or <code>None</code> for all. Default: <code>None</code>.</li>
+</ul>
+<p>Only the entries asked for are read, so even the whole database can be gone through without filling memory. <code>pandas.DataFrame(db.rows(...))</code> turns a selection into a table.</p>
+<h4 id="example-a-selection">Example (A selection)<a class="headerlink" href="#example-a-selection" title="Permanent link">&para;</a></h4>
+<p>We look at the first topological entry for <span class="arithmatex">$m = 4$</span> and <span class="arithmatex">$n = 2$</span>, and count the topological entries for <span class="arithmatex">$m = 6$</span> and <span class="arithmatex">$n = 2$</span>.</p>
+<pre><code class="language-python">sage: r = next(db.rows(kind=&quot;topological&quot;, m=4, n=2))
+sage: r[&quot;idx&quot;], r[&quot;fn_id&quot;], r[&quot;den_deg_t&quot;]
+(0, 63868, 11)
+sage: sum(1 for r in db.rows(kind=&quot;topological&quot;, m=6, n=2))
+91
+</code></pre>
+<h2 id="coverage">.coverage<a class="headerlink" href="#coverage" title="Permanent link">&para;</a></h2>
+<p>The <code>.coverage</code> method returns what is stored, as a dict <code>{(kind, m, n): (entries stored, tree posets on m elements)}</code>. In the full database the two numbers are equal wherever anything is stored.</p>
+<h4 id="example-four-elements">Example (Four elements)<a class="headerlink" href="#example-four-elements" title="Permanent link">&para;</a></h4>
+<p>We look up how many topological zeta functions are stored for <span class="arithmatex">$m = 4$</span> and <span class="arithmatex">$n = 2$</span>.</p>
+<pre><code class="language-python">sage: cov = db.coverage()
+sage: cov[&quot;topological&quot;, 4, 2]
+(8, 8)
+</code></pre>
+<p>So all eight tree posets on four elements are stored.</p>
+<h2 id="print_coverage">.print_coverage<a class="headerlink" href="#print_coverage" title="Permanent link">&para;</a></h2>
+<p>The <code>.print_coverage</code> method prints what is stored as a grid: <span class="arithmatex">$m$</span> down the side, with the number of tree posets on <span class="arithmatex">$m$</span> elements, <span class="arithmatex">$n$</span> across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument</p>
+<ul>
+<li><code>layout</code>: <code>'dense'</code> (one run of glyphs per kind, the narrowest), <code>'split'</code> (two spaced-out grids side by side) or <code>'paired'</code> (both kinds in one two-character cell). Default: <code>'dense'</code>.</li>
+</ul>
+<h4 id="example-full-database_1">Example (Full database)<a class="headerlink" href="#example-full-database_1" title="Permanent link">&para;</a></h4>
+<p>We print what the full database holds.</p>
+<pre><code class="language-python">sage: db.print_coverage()
+coverage  /Users/you/.sage/idthick/IdThick-full.db  (release 1.0)
+█ 100  ▓ 67-99  ▒ 34-66  ░ 1-33  · none
+columns are n = 1..10, left to right
+
+                local     topological
+ m    count   1234567890   1234567890
+ 1        1   ██████████   ██████████
+ 2        1   ██████████   ██████████
+ 3        3   ██████████   ██████████
+ 4        8   ██████████   ██████████
+ 5       27   ██████████   ██████████
+ 6       91   ██████····   ██████████
+ 7      350   ████······   ██████████
+ 8     1376   ███·······   ████████··
+ 9     5743   ██········   ███████···
+10    24635   ██········   ██████····
+11   108968   ██········   ████······
+12   492180   █·········   ██········
+13  2266502   ··········   ██········
+
+all stored cells complete
+
+6934411 invariants stored (4337495 distinct functions, 51.7 days of computing)
+</code></pre>
+<h2 id="same_function">.same_function<a class="headerlink" href="#same_function" title="Permanent link">&para;</a></h2>
+<p>The <code>.same_function</code> method returns the other entries, as <code>(m, idx, n)</code>, whose stored function is exactly the same as that of <span class="arithmatex">$P_{m,\mathrm{idx}}$</span> at <code>n</code>, given arguments</p>
+<ul>
+<li><code>m</code>: the number of elements</li>
+<li><code>idx</code>: the label</li>
+<li><code>n</code>: a positive integer</li>
+</ul>
+<p>and keyword argument</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code>. Default: <code>'local'</code>.</li>
+</ul>
+<h4 id="example-a-coincidence">Example (A coincidence)<a class="headerlink" href="#example-a-coincidence" title="Permanent link">&para;</a></h4>
+<p>We find the entries whose topological zeta function is the same as that of <span class="arithmatex">$P_{4,5}$</span> at <span class="arithmatex">$n = 1$</span>.</p>
+<pre><code class="language-python">sage: db.same_function(4, 5, 1, kind=&quot;topological&quot;)
+[(4, 7, 1)]
+</code></pre>
+<p>So <span class="arithmatex">$P_{4,5}$</span> and its dual <span class="arithmatex">$P_{4,7}$</span> have the same topological zeta function at <span class="arithmatex">$n = 1$</span>.</p>
+<h2 id="check">.check<a class="headerlink" href="#check" title="Permanent link">&para;</a></h2>
+<p>The <code>.check</code> method tests a property on every stored entry of a selection and returns the entries, as <code>(m, idx, n)</code>, where it fails, given argument</p>
+<ul>
+<li><code>predicate</code>: a function of <code>(P, n, m, idx, Z)</code>, where <code>P</code> is the poset and <code>Z</code> the stored function, returning <code>True</code> or <code>False</code></li>
+</ul>
+<p>and keyword arguments</p>
+<ul>
+<li><code>kind</code>: <code>'local'</code> or <code>'topological'</code>. Default: <code>'local'</code>.</li>
+<li><code>m</code>: only posets with <code>m</code> elements, or <code>None</code> for all. Default: <code>None</code>.</li>
+<li><code>n</code>: only this <code>n</code>, or <code>None</code> for all. Default: <code>None</code>.</li>
+</ul>
+<h4 id="example-non-zero">Example (Non-zero)<a class="headerlink" href="#example-non-zero" title="Permanent link">&para;</a></h4>
+<p>We check that every topological zeta function stored for <span class="arithmatex">$m = 5$</span> and <span class="arithmatex">$n = 1$</span> is non-zero.</p>
+<pre><code class="language-python">sage: db.check(lambda P, n, m, idx, Z: Z != 0, kind=&quot;topological&quot;, m=5, n=1)
+[]
+</code></pre>
+<p>There are no counterexamples.</p>
+<h2 id="function">.function<a class="headerlink" href="#function" title="Permanent link">&para;</a></h2>
+<p>The <code>.function</code> method returns a stored function by its id, the <code>fn_id</code> field of <a href="#rows"><code>.rows</code></a> and <a href="#record"><code>.record</code></a>, given argument</p>
+<ul>
+<li><code>fn_id</code>: the function's id</li>
+</ul>
+<p>and keyword argument</p>
+<ul>
+<li><code>form</code>: see <a href="#database">above</a>. Default: <code>'sage'</code>.</li>
+</ul>
+<p>Many posets share a function, so working by id avoids repeating work.</p>
+<h4 id="example-by-id">Example (By id)<a class="headerlink" href="#example-by-id" title="Permanent link">&para;</a></h4>
+<p>We read the function of the first topological entry for <span class="arithmatex">$m = 4$</span> and <span class="arithmatex">$n = 2$</span> by its id.</p>
+<pre><code class="language-python">sage: r = next(db.rows(kind=&quot;topological&quot;, m=4, n=2))
+sage: db.function(r[&quot;fn_id&quot;])
+(180*s^3 - 140*s^2 + 35*s - 3)/(2880*s^11 - 10128*s^10 + 14720*s^9 - 11508*s^8 + 5240*s^7 - 1392*s^6 + 200*s^5 - 12*s^4)
+</code></pre>
+<h2 id="function_poles">.function_poles<a class="headerlink" href="#function_poles" title="Permanent link">&para;</a></h2>
+<p>The <code>.function_poles</code> method returns the real poles of a stored function by its id, as for <a href="#poles"><code>.poles</code></a>, given argument</p>
+<ul>
+<li><code>fn_id</code>: the function's id</li>
+</ul>
+<h4 id="example-by-id_1">Example (By id)<a class="headerlink" href="#example-by-id_1" title="Permanent link">&para;</a></h4>
+<p>We read off the poles of the same function as in the <a href="#function"><code>.function</code></a> example.</p>
+<pre><code class="language-python">sage: db.function_poles(r[&quot;fn_id&quot;])
+{Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 2, Fraction(1, 2): 2, Fraction(3, 5): 1, Fraction(1, 1): 1}
+</code></pre>
+<h2 id="conn">.conn<a class="headerlink" href="#conn" title="Permanent link">&para;</a></h2>
+<p>The <code>.conn</code> attribute is the underlying SQLite connection, for your own SQL queries. The tables are described in <a href="../database-format/">Database file format</a>.</p>
+<h4 id="example-counting-in-sql">Example (Counting in SQL)<a class="headerlink" href="#example-counting-in-sql" title="Permanent link">&para;</a></h4>
+<p>We count the local entries for <span class="arithmatex">$m = 6$</span>, for each <span class="arithmatex">$n$</span>.</p>
+<pre><code class="language-python">sage: db.conn.execute(&quot;SELECT n, count(*) FROM rows WHERE kind = 'local' AND m = 6 GROUP BY n&quot;).fetchall()
+[(1, 91), (2, 91), (3, 91), (4, 91), (5, 91), (6, 91)]
+</code></pre>
+<p>So for <span class="arithmatex">$m = 6$</span> the local zeta functions are stored for <span class="arithmatex">$n \leqslant 6$</span>.</p>
+<h2 id="close">.close<a class="headerlink" href="#close" title="Permanent link">&para;</a></h2>
+<p>The <code>.close</code> method closes the database. A database can also be used in a <code>with</code> block, which closes it at the end.</p>
+<h4 id="example-a-with-block">Example (A with block)<a class="headerlink" href="#example-a-with-block" title="Permanent link">&para;</a></h4>
+<p>We read one function inside a <code>with</code> block.</p>
+<pre><code class="language-python">sage: with it.Database() as db:
+....:     Z = db.invariant(4, 5, 1)
+</code></pre></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js" defer></script>
+        <script src="../search/main.js" defer></script>
+        <!-- Load KaTeX -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.css" integrity="sha384-AfEj0r4/OFrOo5t7NnNe46zW/tFgW6x/bCJG8FqQCEo3+Aro6EYUG4+cU+KJWu/X" crossorigin="anonymous">
+
+        <!-- The loading of KaTeX is deferred to speed up page rendering -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/katex.min.js" integrity="sha384-g7c+Jr9ZivxKLnZTDUhnkOnsh30B4H0rpLUpJ4jAIKs4fnJI+sEnkvrMWph2EDg4" crossorigin="anonymous"></script>
+
+        <!-- To automatically render math in text elements, include the auto-render extension: -->
+        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.12.0/dist/contrib/auto-render.min.js" integrity="sha384-mll67QQFJfxn0IYznZYonOWZ644AWYC+Pt2cHqMaRhXVrursRwvLnLaebdGIlYNa" crossorigin="anonymous"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+            {left: '$\n', right: '$', display: false},
+            {left: '$', right: '$', display: false}, 
+            {left: '\\[\n', right: '\\]', display: true},
+            {left: '\\[', right: '\\]', display: true}
+            ]
+        });"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

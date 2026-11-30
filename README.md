@@ -120,7 +120,3 @@ stored is computed as usual. Lookups happen only with `engine='auto'` and
 With `IDTHICK_DB` set to a database file, the test suite also checks the tree
 labels against the stored posets, recomputes a sample of the stored rows that
 take under 2 CPU seconds, and checks lookups through relabelled posets.
-
-## Licence
-
-Not chosen yet.

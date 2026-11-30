@@ -27,3 +27,6 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
       tex_inline_wrap: ["$", "$"]
+
+exclude_docs: |
+  LICENSE.txt

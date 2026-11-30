@@ -35,20 +35,21 @@ The databases will be published on Zenodo. `download_database` fetches one and p
 
 ## download_database
 
-Downloads the lite or full database from Zenodo and returns the path of the file.
-
-!!! note
-    The databases are not published yet. <!-- TODO: remove once they are on Zenodo -->
+The `download_database` downloads the lite or full database from Zenodo and returns the path of the file, given keyword arguments
 
 - `which`: `'lite'` or `'full'`. Default: `'lite'`.
 - `folder`: where to save it. Default: `None`, meaning the data folder `~/.sage/idthick` (more precisely `$DOT_SAGE/idthick`), where the zeta functions and `Database()` look. If you save it anywhere else, point to it with [`set_database`](#set_database) or the environment variable `IDTHICK_DB`.
 
+!!! note
+    The databases are not published yet. <!-- TODO: remove once they are on Zenodo -->
+
 The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.
 
-### Example
+#### Example (Lite database)
+
+We download the lite database into the data folder.
 
 ```python
-sage: import idthick as it
 sage: it.download_database("lite")
 ```
 
@@ -64,41 +65,43 @@ A poset is matched by the canonical form of its Hasse diagram, so it is found un
 
 ## set_database
 
-Chooses the database that the coarse `local_zeta_function` and `topological_zeta_function` read from.
+The `set_database` chooses the database that the coarse `local_zeta_function` and `topological_zeta_function` read from, given argument
 
 - `path`: a file name; `None` to go back to finding one as above; `False` to turn lookups off. Default: `None`.
 
-### Example
+#### Example (Turning lookups off)
+
+We turn lookups off, so that the zeta functions are always computed, and then go back to finding a database.
 
 ```python
-sage: import idthick as it
-sage: it.set_database(False)                 # always compute
+sage: it.set_database(False)
 sage: it.database_info()["path"] is None
 True
-sage: it.set_database(None)                  # back to finding one
+sage: it.set_database(None)
 ```
 
 ## database_info
 
-Returns a dict saying which database lookups use and what it holds: its path (`None` if there is none), where IdThick searched, its release, build date and source, the largest $m$ it covers, and its numbers of entries and distinct functions.
+The `database_info` returns a dict saying which database lookups use and what it holds: its path (`None` if there is none), where IdThick searched, its release, build date and source, the largest $m$ it covers, and its numbers of entries and distinct functions.
 
-### Example
+#### Example (Full database)
+
+We look at the database in use, here the full one.
 
 ```python
-sage: import idthick as it
 sage: it.database_info()
 {'path': '/Users/you/.sage/idthick/IdThick-full.db', 'searched': 'set_database(), IDTHICK_DB, then IdThick-full.db and IdThick-lite.db in /Users/you/.sage/idthick', 'release': '1.0', 'built': '2026-11-17', 'source': None, 'largest_m': 13, 'rows': 6934411, 'functions': 4337495}
 ```
 
 ## Database
 
-Opens a database for reading.
+The `Database` opens a database for reading, given argument
 
 - `path`: the database file. Default: `None`, meaning the file the zeta functions use (see [Which database is used](#which-database-is-used)). If lookups are turned off, it still opens `IDTHICK_DB` or the file in `~/.sage/idthick`.
 
 Opening a database reads nothing into memory: each method asks the file for just what it needs, so even the full database is quick to use. The file is opened read-only and never changed.
 
-Two arguments recur below:
+Two keyword arguments recur below:
 
 - `kind`: `'local'` (the coarse local zeta function) or `'topological'` (the coarse topological zeta function). Default: `'local'`.
 - `form`: how a function is returned. Default: `'sage'`.
@@ -107,20 +110,24 @@ Two arguments recur below:
     - `'flint'`: the numerator and denominator as python-flint polynomials;
     - `'raw'`: the numerator as a dict of coefficients and the denominator's factor list, as stored. This is the fastest.
 
-### Example
+#### Example (Opening)
+
+We open the database that the zeta functions use; the examples below use this `db`.
 
 ```python
-sage: import idthick as it
 sage: db = it.Database()
 ```
 
 ## .poset
 
-Returns $P_{m,\mathrm{idx}}$ as a Sage poset, as stored.
+The `.poset` method returns $P_{m,\mathrm{idx}}$ as a Sage poset, as stored, given arguments
 
-- `m`, `idx`: the label.
+- `m`: the number of elements
+- `idx`: the label
 
-### Example
+#### Example (A tree on four elements)
+
+We read $P_{4,5}$ from the database.
 
 ```python
 sage: db.poset(4, 5).cover_relations()
@@ -129,11 +136,14 @@ sage: db.poset(4, 5).cover_relations()
 
 ## .arcs
 
-Returns the Hasse diagram of $P_{m,\mathrm{idx}}$ as pairs $(a, b)$, $a < b$, on $0, \dots, m-1$, without building a Sage poset.
+The `.arcs` method returns the Hasse diagram of $P_{m,\mathrm{idx}}$ as pairs $(a, b)$, $a < b$, on $0, \dots, m-1$, without building a Sage poset, given arguments
 
-- `m`, `idx`: the label.
+- `m`: the number of elements
+- `idx`: the label
 
-### Example
+#### Example (A tree on four elements)
+
+We read the Hasse diagram of $P_{4,5}$.
 
 ```python
 sage: db.arcs(4, 5)
@@ -142,46 +152,85 @@ sage: db.arcs(4, 5)
 
 ## .invariant
 
-Returns the stored zeta function of $P_{m,\mathrm{idx}}$ at `n`. Raises `KeyError` if it is not stored.
+The `.invariant` method returns the stored zeta function of $P_{m,\mathrm{idx}}$ at `n`, given arguments
 
-- `m`, `idx`: the label.
-- `n`: a positive integer.
+- `m`: the number of elements
+- `idx`: the label
+- `n`: a positive integer
+
+and keyword arguments
+
 - `kind`: `'local'` or `'topological'`. Default: `'local'`.
 - `form`: see [above](#database). Default: `'sage'`.
 
-### Example
+It raises `KeyError` if the function is not stored.
+
+#### Example (Local and topological)
+
+We read the local zeta function of $P_{4,5}$ at $n = 1$, and its topological zeta function at $n = 2$.
 
 ```python
 sage: db.invariant(4, 5, 1)
 1/(t^9 - 2*t^8 + t^7 - t^6 + t^5 + t^4 - t^3 + t^2 - 2*t + 1)
 sage: db.invariant(4, 5, 2, kind="topological")
 1/(144*s^8 - 372*s^7 + 324*s^6 - 108*s^5 + 12*s^4)
+```
+
+#### Example (Forms)
+
+We read the same topological zeta function factored, and as stored.
+
+```python
 sage: db.invariant(4, 5, 2, kind="topological", form="factored")
 (1/12, s^4 * (s - 1)^2 * (3*s - 1) * (4*s - 1))
 sage: db.invariant(4, 5, 2, kind="topological", form="raw")
 ({0: 1}, (12, 4, [(1, 1, 2), (1, 3, 1), (1, 4, 1)]))
 ```
 
+In the raw form, the denominator $12s^4(s - 1)^2(3s - 1)(4s - 1)$ is stored as its constant $12$, the power $4$ of $s$, and one triple $(a, b, e)$ for each factor $(bs - a)^e$.
+
 ## .poles
 
-Returns the real poles of the stored zeta function, with their orders, as a dict `{s: order}` in increasing `s`. The poles are read off the stored denominator, without building the function.
+The `.poles` method returns the real poles of the stored zeta function with their orders, as a dict `{s: order}` in increasing `s`, given arguments
 
-- `m`, `idx`, `n`, `kind`: as for [`.invariant`](#invariant).
+- `m`: the number of elements
+- `idx`: the label
+- `n`: a positive integer
 
-### Example
+and keyword argument
+
+- `kind`: `'local'` or `'topological'`. Default: `'local'`.
+
+The poles are read off the stored denominator, without building the function.
+
+#### Example (Topological)
+
+We read off the poles of the topological zeta function of $P_{4,5}$ at $n = 2$.
 
 ```python
 sage: db.poles(4, 5, 2, kind="topological")
 {Fraction(0, 1): 4, Fraction(1, 4): 1, Fraction(1, 3): 1, Fraction(1, 1): 2}
 ```
 
+So it has a pole of order $4$ at $s = 0$, simple poles at $s = 1/4$ and $s = 1/3$, and a double pole at $s = 1$.
+
 ## .record
 
-Returns everything stored about one entry, as a dict: the label, `n` and `kind`; the function's id, fingerprint and degrees; the sign of its functional equation (`None` if it has none); and how it was computed (engine, threads, time, date, CPU and code version). See [Database file format](database-format.md#the-rows-view) for the fields.
+The `.record` method returns everything stored about one entry as a dict: the label, `n` and `kind`; the function's id, fingerprint and degrees; the sign of its functional equation (`None` if it has none); and how it was computed (engine, threads, time, date, CPU and code version). It is given arguments
 
-- `m`, `idx`, `n`, `kind`: as for [`.invariant`](#invariant).
+- `m`: the number of elements
+- `idx`: the label
+- `n`: a positive integer
 
-### Example
+and keyword argument
+
+- `kind`: `'local'` or `'topological'`. Default: `'local'`.
+
+See [Database file format](database-format.md#the-rows-view) for the fields.
+
+#### Example (A local zeta function)
+
+We look at the record of the local zeta function of $P_{4,5}$ at $n = 2$.
 
 ```python
 sage: db.record(4, 5, 2)
@@ -190,13 +239,17 @@ sage: db.record(4, 5, 2)
 
 ## .rows
 
-Goes through the stored entries one at a time, as dicts with the same fields as [`.record`](#record). Only the entries asked for are read, so even the whole database can be gone through without filling memory. `pandas.DataFrame(db.rows(...))` turns a selection into a table.
+The `.rows` method goes through the stored entries one at a time, as dicts with the same fields as [`.record`](#record), given keyword arguments
 
 - `kind`: `'local'`, `'topological'`, or `None` for both. Default: `None`.
 - `m`: only posets with `m` elements, or `None` for all. Default: `None`.
 - `n`: only this `n`, or `None` for all. Default: `None`.
 
-### Example
+Only the entries asked for are read, so even the whole database can be gone through without filling memory. `pandas.DataFrame(db.rows(...))` turns a selection into a table.
+
+#### Example (A selection)
+
+We look at the first topological entry for $m = 4$ and $n = 2$, and count the topological entries for $m = 6$ and $n = 2$.
 
 ```python
 sage: r = next(db.rows(kind="topological", m=4, n=2))
@@ -208,9 +261,11 @@ sage: sum(1 for r in db.rows(kind="topological", m=6, n=2))
 
 ## .coverage
 
-Returns what is stored, as a dict `{(kind, m, n): (entries stored, tree posets on m elements)}`. In the full database the two numbers are equal wherever anything is stored.
+The `.coverage` method returns what is stored, as a dict `{(kind, m, n): (entries stored, tree posets on m elements)}`. In the full database the two numbers are equal wherever anything is stored.
 
-### Example
+#### Example (Four elements)
+
+We look up how many topological zeta functions are stored for $m = 4$ and $n = 2$.
 
 ```python
 sage: cov = db.coverage()
@@ -218,13 +273,17 @@ sage: cov["topological", 4, 2]
 (8, 8)
 ```
 
+So all eight tree posets on four elements are stored.
+
 ## .print_coverage
 
-Prints what is stored as a grid: $m$ down the side, with the number of tree posets on $m$ elements, $n$ across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead.
+The `.print_coverage` method prints what is stored as a grid: $m$ down the side, with the number of tree posets on $m$ elements, $n$ across, and for each kind one glyph per cell showing how much of it is stored. Cells that are not complete are listed underneath with exact counts. Terminals that cannot show the shaded blocks get ASCII instead. It is given keyword argument
 
 - `layout`: `'dense'` (one run of glyphs per kind, the narrowest), `'split'` (two spaced-out grids side by side) or `'paired'` (both kinds in one two-character cell). Default: `'dense'`.
 
-### Example
+#### Example (Full database)
+
+We print what the full database holds.
 
 ```python
 sage: db.print_coverage()
@@ -255,40 +314,65 @@ all stored cells complete
 
 ## .same_function
 
-Returns the other entries, as `(m, idx, n)`, whose stored function is exactly the same as that of $P_{m,\mathrm{idx}}$ at `n`.
+The `.same_function` method returns the other entries, as `(m, idx, n)`, whose stored function is exactly the same as that of $P_{m,\mathrm{idx}}$ at `n`, given arguments
 
-- `m`, `idx`, `n`, `kind`: as for [`.invariant`](#invariant).
+- `m`: the number of elements
+- `idx`: the label
+- `n`: a positive integer
 
-### Example
+and keyword argument
+
+- `kind`: `'local'` or `'topological'`. Default: `'local'`.
+
+#### Example (A coincidence)
+
+We find the entries whose topological zeta function is the same as that of $P_{4,5}$ at $n = 1$.
 
 ```python
 sage: db.same_function(4, 5, 1, kind="topological")
 [(4, 7, 1)]
 ```
 
+So $P_{4,5}$ and its dual $P_{4,7}$ have the same topological zeta function at $n = 1$.
+
 ## .check
 
-Tests a property on every stored entry of a selection and returns the entries, as `(m, idx, n)`, where it fails.
+The `.check` method tests a property on every stored entry of a selection and returns the entries, as `(m, idx, n)`, where it fails, given argument
 
-- `predicate`: a function of `(P, n, m, idx, Z)`, where `P` is the poset and `Z` the stored function, returning true or false.
+- `predicate`: a function of `(P, n, m, idx, Z)`, where `P` is the poset and `Z` the stored function, returning `True` or `False`
+
+and keyword arguments
+
 - `kind`: `'local'` or `'topological'`. Default: `'local'`.
-- `m`, `n`: restrict to posets with `m` elements and to this `n`, as for [`.rows`](#rows). Default: `None`.
+- `m`: only posets with `m` elements, or `None` for all. Default: `None`.
+- `n`: only this `n`, or `None` for all. Default: `None`.
 
-### Example
+#### Example (Non-zero)
+
+We check that every topological zeta function stored for $m = 5$ and $n = 1$ is non-zero.
 
 ```python
 sage: db.check(lambda P, n, m, idx, Z: Z != 0, kind="topological", m=5, n=1)
 []
 ```
 
+There are no counterexamples.
+
 ## .function
 
-Returns a stored function by its id, the `fn_id` field of [`.rows`](#rows) and [`.record`](#record). Many posets share a function, so working by id avoids repeating work.
+The `.function` method returns a stored function by its id, the `fn_id` field of [`.rows`](#rows) and [`.record`](#record), given argument
 
-- `fn_id`: the function's id.
+- `fn_id`: the function's id
+
+and keyword argument
+
 - `form`: see [above](#database). Default: `'sage'`.
 
-### Example
+Many posets share a function, so working by id avoids repeating work.
+
+#### Example (By id)
+
+We read the function of the first topological entry for $m = 4$ and $n = 2$ by its id.
 
 ```python
 sage: r = next(db.rows(kind="topological", m=4, n=2))
@@ -298,11 +382,13 @@ sage: db.function(r["fn_id"])
 
 ## .function_poles
 
-Returns the real poles of a stored function by its id, as for [`.poles`](#poles).
+The `.function_poles` method returns the real poles of a stored function by its id, as for [`.poles`](#poles), given argument
 
-- `fn_id`: the function's id.
+- `fn_id`: the function's id
 
-### Example
+#### Example (By id)
+
+We read off the poles of the same function as in the [`.function`](#function) example.
 
 ```python
 sage: db.function_poles(r["fn_id"])
@@ -311,20 +397,26 @@ sage: db.function_poles(r["fn_id"])
 
 ## .conn
 
-The underlying SQLite connection, for your own SQL queries. The tables are described in [Database file format](database-format.md).
+The `.conn` attribute is the underlying SQLite connection, for your own SQL queries. The tables are described in [Database file format](database-format.md).
 
-### Example
+#### Example (Counting in SQL)
+
+We count the local entries for $m = 6$, for each $n$.
 
 ```python
 sage: db.conn.execute("SELECT n, count(*) FROM rows WHERE kind = 'local' AND m = 6 GROUP BY n").fetchall()
 [(1, 91), (2, 91), (3, 91), (4, 91), (5, 91), (6, 91)]
 ```
 
+So for $m = 6$ the local zeta functions are stored for $n \leqslant 6$.
+
 ## .close
 
-Closes the database. A database can also be used in a `with` block, which closes it at the end.
+The `.close` method closes the database. A database can also be used in a `with` block, which closes it at the end.
 
-### Example
+#### Example (A with block)
+
+We read one function inside a `with` block.
 
 ```python
 sage: with it.Database() as db:
