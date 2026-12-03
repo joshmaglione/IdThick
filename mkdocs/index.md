@@ -57,4 +57,6 @@ We will use the alias `it` throughout.
 
 ## Citing
 
-If you use IdThick or its database in your work, please cite the paper and the database.
+If you use IdThick or its database in your work, please cite the paper and the database:
+
+- Joshua Maglione, *IdThick Database*, version 1, Zenodo, 2026. [doi:10.5281/zenodo.24688155](https://doi.org/10.5281/zenodo.24688155)

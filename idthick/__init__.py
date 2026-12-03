@@ -7,6 +7,12 @@ read-only access to the database of precomputed invariants. Everything public
 is available from the top level.
 """
 
+from importlib.util import find_spec as _find_spec
+
+if _find_spec("sage") is None:
+    raise ImportError("IdThick needs SageMath: install it into Sage with "
+                      "'sage -pip install idthick' and import it from Sage")
+
 from .zeta_functions import (local_zeta_function, topological_zeta_function,
                              forest_P_Igusa, reduced_zeta_function)
 from .P_partitions import bounded_P_partitions, clear_cache
@@ -16,4 +22,4 @@ from .parallel import compute_many
 from .database import Database, set_database, database_info, download_database
 from ._reconstruct import ReconstructionError
 
-__version__ = "0.1.0"
+__version__ = "1.0"

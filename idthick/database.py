@@ -65,6 +65,7 @@ import pathlib
 import sqlite3
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 import warnings
@@ -621,9 +622,9 @@ def database_info():
 
 
 # ---------------------------------------------------------------- download
-# The Zenodo record holding IdThick.db: its number, as in
-# https://zenodo.org/records/<number>. None until it is published.
-_ZENODO_RECORD = None
+# The Zenodo record holding IdThick.db: https://zenodo.org/records/24688155,
+# DOI 10.5281/zenodo.24688155.
+_ZENODO_RECORD = 24688155
 _ZENODO_FILES = "https://zenodo.org/api/records/%s/files"
 
 
@@ -634,9 +635,10 @@ def download_database(folder=None):
     It is saved in ``folder``, by default the data folder ($DOT_SAGE/idthick,
     usually ~/.sage/idthick), where the zeta functions and ``Database()`` find
     it; saved anywhere else, point to it with ``set_database`` or IDTHICK_DB.
-    The download is checked against the checksum Zenodo lists for the file,
-    and the file appears only once it is complete. A file that is already
-    there is not downloaded again.
+    The download shows its progress, is checked against the checksum Zenodo
+    lists for the file, and the file appears only once it is complete, so an
+    interrupted download leaves nothing behind. A file that is already there
+    is not downloaded again.
     """
     if _ZENODO_RECORD is None:
         raise RuntimeError("the IdThick database is not published yet")
@@ -658,10 +660,13 @@ def download_database(folder=None):
            or "%s/%s/content" % (listing, urllib.parse.quote(name)))
     algorithm, expected = entry["checksum"].split(":", 1)
     os.makedirs(folder, exist_ok=True)
-    print("downloading %s (%.0f MB) to %s" % (name, entry["size"] / 2 ** 20, folder))
+    total = entry["size"]
+    print("downloading %s (%.2f GB) to %s" % (name, total / 1e9, folder))
     fd, tmp = tempfile.mkstemp(prefix=name, suffix=".part", dir=folder)
+    done, start, finished = 0, time.time(), False
     try:
         h = hashlib.new(algorithm)
+        last = start
         with os.fdopen(fd, "wb") as out, urllib.request.urlopen(url) as r:
             while True:
                 chunk = r.read(1 << 20)
@@ -669,16 +674,37 @@ def download_database(folder=None):
                     break
                 out.write(chunk)
                 h.update(chunk)
+                done += len(chunk)
+                now = time.time()
+                if now - last >= 1:
+                    last = now
+                    _download_progress(done, total, now - start)
+        _download_progress(done, total, time.time() - start, final=True)
+        finished = True
         if h.hexdigest() != expected:
             raise RuntimeError("the download of %s does not match its checksum; "
                                "please try again" % name)
         os.replace(tmp, path)
     except BaseException:
+        if done and not finished:
+            print()                        # end the status line
         if os.path.exists(tmp):
             os.unlink(tmp)
         raise
-    print("saved %s" % path)
+    print("checksum ok; saved %s" % path)
     return path
+
+
+def _download_progress(done, total, elapsed, final=False):
+    """Rewrite the download's status line in place."""
+    rate = done / elapsed if elapsed > 0 else 0
+    line = "  %.2f of %.2f GB (%.0f%%), %.1f MB/s" % (
+        done / 1e9, total / 1e9, 100.0 * done / total if total else 100.0, rate / 1e6)
+    if final:
+        line += ", %s" % _duration(elapsed)
+    elif rate > 0 and done < total:
+        line += ", about %s left" % _duration((total - done) / rate)
+    print("\r" + line.ljust(64), end="\n" if final else "", flush=True)
 
 
 _warned = set()

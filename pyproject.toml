@@ -1,20 +1,29 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "IdThick"
-version = "0.1.0"
+version = "1.0"
 description = "Representation zeta functions of forest quivers for SageMath"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{ name = "Joshua Maglione" }]
-dependencies = ["numpy", "python-flint", "zstandard; python_version < '3.14'"]
+dependencies = ["numpy", "python-flint>=0.7", "zstandard; python_version < '3.14'"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: C",
     "Topic :: Scientific/Engineering :: Mathematics",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
 ]
+
+[project.urls]
+Documentation = "https://joshmaglione.com/IdThick/"
+Repository = "https://github.com/joshmaglione/IdThick"
+Database = "https://doi.org/10.5281/zenodo.24688155"
 
 [tool.setuptools]
 packages = ["idthick"]

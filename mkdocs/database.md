@@ -27,11 +27,11 @@ Every graphical tree poset with at most 13 elements is stored (2,899,885 posets)
 
 ## download_database
 
-The `download_database` downloads the database from Zenodo and returns the path of the file, given keyword argument
+The `download_database` downloads the database from [Zenodo](https://doi.org/10.5281/zenodo.24688155) and returns the path of the file, given keyword argument
 
 - `folder`: where to save it. Default: `None`, meaning the data folder `~/.sage/idthick` (more precisely `$DOT_SAGE/idthick`), where the zeta functions and `Database()` look. If you save it anywhere else, point to it with [`set_database`](#set_database) or the environment variable `IDTHICK_DB`.
 
-The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.
+The download shows its progress and is checked against the checksum Zenodo lists for the file. The file appears only once it is complete, so stopping a download leaves nothing behind. A file that is already there is not downloaded again.
 
 
 ## set_database

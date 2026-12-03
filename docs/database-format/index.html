@@ -126,8 +126,6 @@
 <p>The layout has a version number, <code>schema_version</code> in the <code>meta</code> table; this page describes version 2. IdThick reads only the version it was written for, and refuses other files with a message saying which version they are.</p>
 <h2 id="the-rows-view">The rows view<a class="headerlink" href="#the-rows-view" title="Permanent link">&para;</a></h2>
 <p>One row per stored entry, joining the tables below. This is what <a href="../database/#rows"><code>Database.rows</code></a> and <a href="../database/#record"><code>Database.record</code></a> return.</p>
-<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed and cpu -->
-
 <table>
 <thead>
 <tr>
@@ -154,7 +152,7 @@
 </tr>
 <tr>
 <td><code>fingerprint</code></td>
-<td>a hash of the function</td>
+<td>a 62-bit hash of the function, for quick lookups: its values at a fixed point modulo the primes <span class="arithmatex">$2^{31} - 1$</span> and <span class="arithmatex">$2^{31} - 19$</span>. Unlike <code>digest</code> (see <a href="#functions">functions</a>), it need not be unique</td>
 </tr>
 <tr>
 <td><code>num_terms</code></td>
@@ -170,7 +168,7 @@
 </tr>
 <tr>
 <td><code>fe_sign</code></td>
-<td>for local functions, the sign of the functional equation, or <code>NULL</code> if there is none</td>
+<td>for a local function with a functional equation, its sign <span class="arithmatex">$\varepsilon$</span> (see <code>fe_q</code> and <code>fe_t</code> in <a href="#functions">functions</a>); <code>NULL</code> otherwise</td>
 </tr>
 <tr>
 <td><code>engine</code></td>
@@ -181,8 +179,12 @@
 <td>the threads it used</td>
 </tr>
 <tr>
-<td><code>elapsed</code>, <code>cpu</code></td>
-<td>the wall-clock and CPU time of the computation, in seconds</td>
+<td><code>elapsed</code></td>
+<td>the time the computation took, in seconds, counting only time the machine was awake. The 162,333 entries computed before 24 September 2026, 11:53 UTC were timed by the wall clock, which can include time asleep</td>
+</tr>
+<tr>
+<td><code>cpu</code></td>
+<td>the CPU time of the computation, in seconds, summed over its threads</td>
 </tr>
 <tr>
 <td><code>computed_at</code></td>
@@ -254,8 +256,6 @@
 <p>Also indexed by <code>fn_id</code>.</p>
 <h3 id="functions">functions<a class="headerlink" href="#functions" title="Permanent link">&para;</a></h3>
 <p>One row per distinct function.</p>
-<!-- TODO: confirm digest, num_bits, fe_q and fe_t -->
-
 <table>
 <thead>
 <tr>
@@ -274,11 +274,11 @@
 </tr>
 <tr>
 <td><code>digest</code></td>
-<td>a hash of the function, unique</td>
+<td>the first 16 bytes of the SHA-256 hash of the function's stored encoding (its kind, numerator and denominator); unique, so equal functions share one row</td>
 </tr>
 <tr>
 <td><code>fingerprint</code></td>
-<td>a hash of the function, indexed</td>
+<td>as in the <code>rows</code> view; indexed</td>
 </tr>
 <tr>
 <td><code>num</code>, <code>den</code></td>
@@ -286,7 +286,7 @@
 </tr>
 <tr>
 <td><code>num_terms</code>, <code>num_bits</code></td>
-<td>the number of terms of the numerator and the size of its coefficients in bits</td>
+<td>the number of terms of the numerator, and the bit length of its largest coefficient in absolute value</td>
 </tr>
 <tr>
 <td><code>num_deg_q</code>, <code>num_deg_t</code>, <code>den_deg_q</code>, <code>den_deg_t</code></td>
@@ -294,7 +294,7 @@
 </tr>
 <tr>
 <td><code>fe_sign</code>, <code>fe_q</code>, <code>fe_t</code></td>
-<td>the functional equation, if any: its sign and exponents</td>
+<td>for a local function <span class="arithmatex">$Z$</span> with a functional equation <span class="arithmatex">$Z(1/q, 1/t) = \varepsilon\, q^{a} t^{b} Z(q, t)$</span>: <span class="arithmatex">$\varepsilon$</span>, <span class="arithmatex">$a$</span> and <span class="arithmatex">$b$</span>; <code>NULL</code> otherwise</td>
 </tr>
 </tbody>
 </table>

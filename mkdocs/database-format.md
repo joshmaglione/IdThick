@@ -8,22 +8,21 @@ The layout has a version number, `schema_version` in the `meta` table; this page
 
 One row per stored entry, joining the tables below. This is what [`Database.rows`](database.md#rows) and [`Database.record`](database.md#record) return.
 
-<!-- TODO: confirm the descriptions of fingerprint, fe_sign, elapsed and cpu -->
-
 | Column | Meaning |
 | --- | --- |
 | `m`, `idx` | the label of the graphical tree poset $P_{m,\mathrm{idx}}$ |
 | `n` | the value of $n$ |
 | `kind` | `'local'` or `'topological'` |
 | `fn_id` | the id of the function; shared by entries with the same function |
-| `fingerprint` | a hash of the function |
+| `fingerprint` | a 62-bit hash of the function, for quick lookups: its values at a fixed point modulo the primes $2^{31} - 1$ and $2^{31} - 19$. Unlike `digest` (see [functions](#functions)), it need not be unique |
 | `num_terms` | the number of terms of the numerator |
 | `num_deg_q`, `num_deg_t` | the degrees of the numerator in $q$ and $t$ (for topological functions, `num_deg_t` is the degree in $s$) |
 | `den_deg_q`, `den_deg_t` | the same for the denominator |
-| `fe_sign` | for local functions, the sign of the functional equation, or `NULL` if there is none |
+| `fe_sign` | for a local function with a functional equation, its sign $\varepsilon$ (see `fe_q` and `fe_t` in [functions](#functions)); `NULL` otherwise |
 | `engine` | the engine that computed it |
 | `threads` | the threads it used |
-| `elapsed`, `cpu` | the wall-clock and CPU time of the computation, in seconds |
+| `elapsed` | the time the computation took, in seconds, counting only time the machine was awake. The 162,333 entries computed before 24 September 2026, 11:53 UTC were timed by the wall clock, which can include time asleep |
+| `cpu` | the CPU time of the computation, in seconds, summed over its threads |
 | `computed_at` | when it was computed (UTC) |
 | `cpu_model` | the CPU it was computed on |
 
@@ -57,18 +56,16 @@ Also indexed by `fn_id`.
 
 One row per distinct function.
 
-<!-- TODO: confirm digest, num_bits, fe_q and fe_t -->
-
 | Column | Meaning |
 | --- | --- |
 | `fn_id` | primary key |
 | `kind` | 0 for local, 1 for topological |
-| `digest` | a hash of the function, unique |
-| `fingerprint` | a hash of the function, indexed |
+| `digest` | the first 16 bytes of the SHA-256 hash of the function's stored encoding (its kind, numerator and denominator); unique, so equal functions share one row |
+| `fingerprint` | as in the `rows` view; indexed |
 | `num`, `den` | the numerator and denominator, encoded as below |
-| `num_terms`, `num_bits` | the number of terms of the numerator and the size of its coefficients in bits |
+| `num_terms`, `num_bits` | the number of terms of the numerator, and the bit length of its largest coefficient in absolute value |
 | `num_deg_q`, `num_deg_t`, `den_deg_q`, `den_deg_t` | degrees, as in the `rows` view |
-| `fe_sign`, `fe_q`, `fe_t` | the functional equation, if any: its sign and exponents |
+| `fe_sign`, `fe_q`, `fe_t` | for a local function $Z$ with a functional equation $Z(1/q, 1/t) = \varepsilon\, q^{a} t^{b} Z(q, t)$: $\varepsilon$, $a$ and $b$; `NULL` otherwise |
 
 ### machines
 

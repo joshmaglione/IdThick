@@ -205,11 +205,11 @@
 13  2266502   ··········   ██········
 </code></pre>
 <h2 id="download_database">download_database<a class="headerlink" href="#download_database" title="Permanent link">&para;</a></h2>
-<p>The <code>download_database</code> downloads the database from Zenodo and returns the path of the file, given keyword argument</p>
+<p>The <code>download_database</code> downloads the database from <a href="https://doi.org/10.5281/zenodo.24688155">Zenodo</a> and returns the path of the file, given keyword argument</p>
 <ul>
 <li><code>folder</code>: where to save it. Default: <code>None</code>, meaning the data folder <code>~/.sage/idthick</code> (more precisely <code>$DOT_SAGE/idthick</code>), where the zeta functions and <code>Database()</code> look. If you save it anywhere else, point to it with <a href="#set_database"><code>set_database</code></a> or the environment variable <code>IDTHICK_DB</code>.</li>
 </ul>
-<p>The download is checked against the checksum Zenodo lists for the file, and the file appears only once it is complete. A file that is already there is not downloaded again.</p>
+<p>The download shows its progress and is checked against the checksum Zenodo lists for the file. The file appears only once it is complete, so stopping a download leaves nothing behind. A file that is already there is not downloaded again.</p>
 <h2 id="set_database">set_database<a class="headerlink" href="#set_database" title="Permanent link">&para;</a></h2>
 <p>The <code>set_database</code> chooses the database that the coarse <code>local_zeta_function</code> and <code>topological_zeta_function</code> read from, given argument</p>
 <ul>

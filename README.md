@@ -9,7 +9,7 @@ Given a finite poset P whose Hasse diagram is a forest and a positive integer n,
 - the forest P-Igusa function;
 - the reduced zeta function.
 
-Most of the work runs in a C kernel. Exact results are recovered by modular arithmetic or computed directly over FLINT. A separate database holds precomputed coarse local and topological zeta functions for every tree quiver with at most 13 vertices.
+Most of the work runs in a C kernel. Exact results are recovered by modular arithmetic or computed directly over FLINT. A separate database, [published on Zenodo](https://doi.org/10.5281/zenodo.24688155), holds precomputed coarse local and topological zeta functions for every tree quiver with at most 13 vertices.
 
 **Documentation:** https://joshmaglione.com/IdThick/
 
